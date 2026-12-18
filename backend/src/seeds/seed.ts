@@ -1,118 +1,453 @@
+/**
+ * Idempotent seed for ShopZone.
+ *
+ * - Upserts 8 categories, 100 real-photo products, 300 reviews, 4 coupons, demo customers and demo orders.
+ * - Safe to run repeatedly: every write is keyed by a natural key (slug, email, code, orderNumber, product+user).
+ * - Demo orders are only inserted once ($setOnInsert), so status changes made in the admin panel survive reseeds.
+ * - Product photos are served from frontend/public/images/products (copied by backend/scripts/download-images.mjs).
+ */
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db';
 import { env } from '../config/env';
 import { Category } from '../models/Category';
 import { Coupon } from '../models/Coupon';
+import { Order } from '../models/Order';
 import { Product } from '../models/Product';
 import { Review } from '../models/Review';
 import { User } from '../models/User';
-import { slugify } from '../utils/slug';
+import { evaluateCoupon, computeTotals } from '../services/pricing.service';
+import { addBusinessDays } from '../services/shipping.service';
 
-type Shape = 'sphere' | 'torus' | 'box' | 'cone' | 'knot' | 'capsule';
-interface Cat { name: string; description: string; sizes?: string[]; colors: string[] }
-const cats: Cat[] = [
-  { name: 'Audio', description: 'Headphones, speakers and desk audio built to be heard.', colors: ['Graphite', 'Pearl'] },
-  { name: 'Wearables', description: 'Watches and trackers that disappear on the wrist.', sizes: ['S/M', 'L'], colors: ['Midnight', 'Sand'] },
-  { name: 'Home', description: 'Lighting and objects that make a room feel finished.', colors: ['Ash', 'Oat'] },
-  { name: 'Bags', description: 'Carry-alls made to be used hard.', colors: ['Black', 'Olive'] },
-  { name: 'Footwear', description: 'Everyday shoes with proper cushioning.', sizes: ['8', '9', '10', '11'], colors: ['Bone', 'Ink'] },
-  { name: 'Desk', description: 'Tools for a clearer workspace.', colors: ['Slate', 'Birch'] },
+function loadCatalog() {
+  const candidates = [
+    path.join(__dirname, 'data', 'catalog.json'),
+    path.join(process.cwd(), 'src', 'seeds', 'data', 'catalog.json'),
+    path.join(process.cwd(), 'dist', 'seeds', 'data', 'catalog.json'),
+  ];
+  for (const p of candidates) if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, 'utf8'));
+  throw new Error('catalog.json not found. Run `node scripts/build-catalog.mjs` first.');
+}
+const catalog = loadCatalog();
+
+const stripUndefined = <T extends Record<string, any>>(obj: T): T => {
+  for (const k of Object.keys(obj)) if (obj[k] === undefined) delete obj[k];
+  return obj;
+};
+const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 3600 * 1000);
+const daysFromNow = (n: number) => new Date(Date.now() + n * 24 * 3600 * 1000);
+
+const CUSTOMER_PASSWORD = 'Customer@123';
+const FALLBACK_ADMIN_PASSWORD = 'ShopZone@Admin123';
+
+const CUSTOMERS = [
+  {
+    name: 'Ananya Iyer',
+    email: 'customer@shopzone.in',
+    addresses: [
+      { label: 'Home', fullName: 'Ananya Iyer', line1: '12, Kasturi Estate, 3rd Cross Street, Alwarpet', line2: 'Near Luz Corner', city: 'Chennai', state: 'Tamil Nadu', postalCode: '600018', country: 'IN', phone: '9840012345', isDefault: true },
+      { label: 'Work', fullName: 'Ananya Iyer', line1: '4th Floor, Olympia Cyberspace, Guindy', city: 'Chennai', state: 'Tamil Nadu', postalCode: '600032', country: 'IN', phone: '9840012345', isDefault: false },
+    ],
+  },
+  {
+    name: 'Priya Sharma',
+    email: 'priya.sharma@example.in',
+    addresses: [{ label: 'Home', fullName: 'Priya Sharma', line1: '221, 4th Block, Koramangala', line2: '80 Feet Road', city: 'Bengaluru', state: 'Karnataka', postalCode: '560034', country: 'IN', phone: '9880123456', isDefault: true }],
+  },
+  {
+    name: 'Arjun Reddy',
+    email: 'arjun.reddy@example.in',
+    addresses: [{ label: 'Home', fullName: 'Arjun Reddy', line1: 'Flat 302, Lake View Residency, Banjara Hills', city: 'Hyderabad', state: 'Telangana', postalCode: '500034', country: 'IN', phone: '9849012345', isDefault: true }],
+  },
+  {
+    name: 'Rohan Mehta',
+    email: 'rohan.mehta@example.in',
+    addresses: [{ label: 'Home', fullName: 'Rohan Mehta', line1: 'B-704, Sea Breeze Apartments, Bandra West', line2: 'Pali Hill Road', city: 'Mumbai', state: 'Maharashtra', postalCode: '400050', country: 'IN', phone: '9820012345', isDefault: true }],
+  },
+  {
+    name: 'Kavya Nair',
+    email: 'kavya.nair@example.in',
+    addresses: [{ label: 'Home', fullName: 'Kavya Nair', line1: '18, Race Course Road', line2: 'Opp. Thomas Park', city: 'Coimbatore', state: 'Tamil Nadu', postalCode: '641018', country: 'IN', phone: '9842012345', isDefault: true }],
+  },
+  {
+    name: 'Aditya Verma',
+    email: 'aditya.verma@example.in',
+    addresses: [{ label: 'Home', fullName: 'Aditya Verma', line1: 'C-14, Hauz Khas Enclave', city: 'New Delhi', state: 'Delhi', postalCode: '110016', country: 'IN', phone: '9810012345', isDefault: true }],
+  },
+  {
+    name: 'Meera Krishnan',
+    email: 'meera.krishnan@example.in',
+    addresses: [{ label: 'Home', fullName: 'Meera Krishnan', line1: '7, Venkatanarayana Road, T. Nagar', city: 'Chennai', state: 'Tamil Nadu', postalCode: '600017', country: 'IN', phone: '9841012345', isDefault: true }],
+  },
+  {
+    name: 'Sana Sheikh',
+    email: 'sana.sheikh@example.in',
+    addresses: [{ label: 'Home', fullName: 'Sana Sheikh', line1: '5-9-22, Road No. 2, Banjara Hills', city: 'Hyderabad', state: 'Telangana', postalCode: '500034', country: 'IN', phone: '9848012345', isDefault: true }],
+  },
 ];
 
-// [title, brand, category index, price $, compare-at $ (0 = none), shape, color, tags, description]
-const P: [string, string, number, number, number, Shape, string, string[], string][] = [
-  ['Halo ANC Headphones', 'Auralis', 0, 249, 299, 'torus', '#b794f6', ['headphones', 'noise cancelling'], 'Over-ear headphones with adaptive noise cancelling, 40-hour battery and a memory-foam fit that stays comfortable on long flights.'],
-  ['Pulse Mini Speaker', 'Auralis', 0, 89, 0, 'sphere', '#f2b84b', ['speaker', 'portable'], 'A palm-sized Bluetooth speaker with surprising low end, IP67 water resistance and 16 hours of playback.'],
-  ['Strata Desk Speakers', 'Noma', 0, 179, 0, 'box', '#8fd3c8', ['speaker', 'desk'], 'Powered bookshelf speakers with a walnut-wrapped enclosure, USB-C input and a physical bass dial.'],
-  ['Drift Wireless Earbuds', 'Noma', 0, 129, 159, 'capsule', '#9aa7ff', ['earbuds', 'wireless'], 'Compact earbuds with transparency mode, wireless charging case and six eartip sizes.'],
-  ['Vinyl Turntable T1', 'Groove & Co', 0, 329, 0, 'torus', '#e07a5f', ['turntable', 'vinyl'], 'Belt-drive turntable with a carbon fibre tonearm, built-in preamp and a precision-machined platter.'],
-  ['Studio Mic Arm', 'Noma', 0, 69, 0, 'capsule', '#c7c2d6', ['microphone', 'desk'], 'Low-profile boom arm with internal cable routing and a spring-free damped hinge.'],
-  ['Meridian Watch 41', 'Tidewell', 1, 299, 349, 'torus', '#f2b84b', ['watch', 'smartwatch'], 'A 41 mm smartwatch with an always-on sapphire display, sleep tracking and a week of battery.'],
-  ['Meridian Watch 45 Steel', 'Tidewell', 1, 389, 0, 'torus', '#c7c2d6', ['watch', 'steel'], 'The larger Meridian in brushed steel with dual-band GPS and a titanium crown.'],
-  ['Arc Fitness Band', 'Tidewell', 1, 79, 99, 'capsule', '#8fd3c8', ['fitness', 'tracker'], 'A slim band that tracks heart rate, SpO2 and workouts for ten days on one charge.'],
-  ['Loop Smart Ring', 'Orbit Labs', 1, 259, 0, 'torus', '#b794f6', ['ring', 'sleep'], 'A titanium ring that tracks sleep, readiness and temperature with no screen to distract you.'],
-  ['Trail GPS Watch', 'Orbit Labs', 1, 449, 499, 'knot', '#e07a5f', ['gps', 'outdoor'], 'Rugged multi-sport GPS watch with offline maps, 28-day battery and a scratch-proof lens.'],
-  ['Kin Kids Tracker', 'Tidewell', 1, 59, 0, 'sphere', '#9aa7ff', ['tracker', 'kids'], 'A durable, waterproof tracker with a parent-managed contact list and step goals.'],
-  ['Ember Table Lamp', 'Lumen', 2, 119, 0, 'cone', '#f2b84b', ['lamp', 'lighting'], 'A dimmable table lamp with a hand-blown opal glass shade and warm 2700K light.'],
-  ['Cloud Floor Lamp', 'Lumen', 2, 199, 249, 'sphere', '#e8e4f2', ['lamp', 'floor'], 'A tall floor lamp with a paper-lantern globe and a weighted steel base.'],
-  ['Basalt Planter', 'Hearth', 2, 49, 0, 'box', '#6f6a80', ['planter', 'ceramic'], 'Matte ceramic planter with a drainage plug and a cork-lined base to protect surfaces.'],
-  ['Tide Ceramic Vase', 'Hearth', 2, 64, 79, 'capsule', '#8fd3c8', ['vase', 'ceramic'], 'Wheel-thrown stoneware vase finished in a reactive glaze. No two are identical.'],
-  ['Hush Wool Throw', 'Hearth', 2, 95, 0, 'box', '#c9b79c', ['blanket', 'wool'], 'A heavyweight merino throw woven in Portugal, naturally temperature regulating.'],
-  ['Prism Wall Clock', 'Lumen', 2, 79, 0, 'torus', '#9aa7ff', ['clock', 'wall'], 'Silent-sweep wall clock with a mineral glass face and a brushed aluminium frame.'],
-  ['Courier Backpack 24L', 'Fieldwork', 3, 149, 179, 'box', '#3a3a44', ['backpack', 'commute'], 'Weatherproof commuter backpack with a padded 16 inch laptop sleeve and magnetic closures.'],
-  ['Nomad Duffel 40L', 'Fieldwork', 3, 169, 0, 'capsule', '#6b705c', ['duffel', 'travel'], 'A carry-on sized duffel in waxed canvas with a shoe compartment and a luggage pass-through.'],
-  ['Slim Sling Bag', 'Fieldwork', 3, 59, 0, 'capsule', '#c9b79c', ['sling', 'everyday'], 'Compact cross-body bag with a hidden zip pocket and a quick-adjust strap.'],
-  ['Atlas Tote', 'Marlow', 3, 85, 109, 'box', '#e07a5f', ['tote', 'leather'], 'Vegetable-tanned leather tote with a structured base that holds its shape.'],
-  ['Roll-Top Pack 18L', 'Marlow', 3, 99, 0, 'cone', '#9aa7ff', ['backpack', 'waterproof'], 'Welded waterproof roll-top pack for bike commutes and rainy cities.'],
-  ['Cascade Runner', 'Stride', 4, 139, 0, 'knot', '#8fd3c8', ['running', 'sneaker'], 'Responsive daily trainer with a recycled-knit upper and a 32 mm stack.'],
-  ['Studio Leather Sneaker', 'Stride', 4, 159, 189, 'knot', '#e8e4f2', ['sneaker', 'leather'], 'A clean low-top in Italian leather with a cushioned insole and replaceable laces.'],
-  ['Terrain Trail Boot', 'Stride', 4, 189, 0, 'knot', '#6b705c', ['boot', 'hiking'], 'Waterproof hiking boot with a grippy lug sole and a gusseted tongue.'],
-  ['Wander Slip-On', 'Marlow', 4, 99, 0, 'knot', '#c9b79c', ['slip-on', 'casual'], 'Easy canvas slip-ons with a molded footbed. Wash them in the machine.'],
-  ['Slab Standing Desk Mat', 'Plane', 5, 79, 0, 'box', '#3a3a44', ['mat', 'desk'], 'Anti-fatigue mat with a contoured edge and a non-slip base for standing desks.'],
-  ['Quill Mechanical Keyboard', 'Plane', 5, 169, 199, 'box', '#b794f6', ['keyboard', 'mechanical'], 'Hot-swappable 75% keyboard with gasket mounting and a machined aluminium case.'],
-  ['Orbit Wireless Mouse', 'Plane', 5, 89, 0, 'sphere', '#9aa7ff', ['mouse', 'wireless'], 'Ergonomic mouse with a 4000 DPI sensor, silent clicks and a month of battery life.'],
-  ['Lift Monitor Stand', 'Plane', 5, 109, 0, 'box', '#c9b79c', ['stand', 'monitor'], 'Solid-oak monitor riser with a cable channel and a sliding storage drawer.'],
-  ['Beam Desk Light', 'Lumen', 5, 129, 149, 'cone', '#f2b84b', ['light', 'desk'], 'Asymmetric LED desk light that lights your page, not your screen. Adjustable colour temperature.'],
+interface OrderItemSpec {
+  slug: string;
+  qty: number;
+  size?: string;
+  color?: string;
+}
+type MockStatus = 'confirmed' | 'processing' | 'shipped' | 'out_for_delivery' | 'delivered' | 'cancelled';
+interface MockOrder {
+  n: number;
+  email: string;
+  daysAgo: number;
+  status: MockStatus;
+  method: 'upi' | 'card' | 'cod';
+  items: OrderItemSpec[];
+  couponCode?: string;
+  cancelReason?: string;
+}
+
+const DEMO_ORDERS: MockOrder[] = [
+  { n: 1001, email: 'customer@shopzone.in', daysAgo: 26, status: 'delivered', method: 'upi', couponCode: 'WELCOME10', items: [{ slug: 'blue-and-black-check-cotton-shirt', qty: 1, size: 'S' }, { slug: 'rasa-velvet-matte-lipstick-classic-red', qty: 2 }] },
+  { n: 1002, email: 'priya.sharma@example.in', daysAgo: 24, status: 'delivered', method: 'card', items: [{ slug: 'apple-airpods-2nd-gen', qty: 1 }, { slug: 'apple-20w-usb-c-power-adapter', qty: 1 }] },
+  { n: 1003, email: 'arjun.reddy@example.in', daysAgo: 21, status: 'delivered', method: 'cod', items: [{ slug: 'khelo-match-football-size-5', qty: 1 }, { slug: 'khelo-tennis-balls-pack-of-3', qty: 1 }] },
+  { n: 1004, email: 'rohan.mehta@example.in', daysAgo: 18, status: 'delivered', method: 'upi', items: [{ slug: 'puma-future-rider-trainers', qty: 1, size: 'UK 7' }, { slug: 'samay-brown-leather-belt-watch', qty: 1 }] },
+  { n: 1005, email: 'kavya.nair@example.in', daysAgo: 15, status: 'delivered', method: 'card', items: [{ slug: 'rasoi-500w-blender-with-blender-jar', qty: 1 }, { slug: 'insulated-lunch-box-with-3-containers', qty: 1 }] },
+  { n: 1006, email: 'aditya.verma@example.in', daysAgo: 12, status: 'delivered', method: 'upi', items: [{ slug: 'realme-c35', qty: 1, size: '64GB' }, { slug: 'beej-raw-forest-honey-500g', qty: 1 }] },
+  { n: 1007, email: 'customer@shopzone.in', daysAgo: 10, status: 'delivered', method: 'card', items: [{ slug: 'apple-iphone-13-pro', qty: 1, size: '128GB' }] },
+  { n: 1008, email: 'meera.krishnan@example.in', daysAgo: 9, status: 'out_for_delivery', method: 'upi', items: [{ slug: 'blue-tote-handbag', qty: 1 }, { slug: 'rang-classic-black-wayfarer-sunglasses', qty: 1 }] },
+  { n: 1009, email: 'sana.sheikh@example.in', daysAgo: 7, status: 'shipped', method: 'cod', items: [{ slug: 'pampi-casual-loafers', qty: 1, size: 'UK 5' }, { slug: 'short-sleeve-resort-shirt', qty: 1, size: 'M' }] },
+  { n: 1010, email: 'customer@shopzone.in', daysAgo: 5, status: 'processing', method: 'card', items: [{ slug: 'dior-jadore-eau-de-parfum-100ml', qty: 1 }] },
+  { n: 1011, email: 'priya.sharma@example.in', daysAgo: 4, status: 'processing', method: 'cod', items: [{ slug: 'carbon-steel-kadhai-wok', qty: 1 }, { slug: 'acacia-wood-chopping-board', qty: 1 }] },
+  { n: 1012, email: 'arjun.reddy@example.in', daysAgo: 3, status: 'confirmed', method: 'cod', items: [{ slug: 'khelo-kashmir-willow-cricket-bat', qty: 1, size: 'Full Size (SH)' }, { slug: 'khelo-leather-cricket-ball-red', qty: 2 }] },
+  { n: 1013, email: 'rohan.mehta@example.in', daysAgo: 2, status: 'confirmed', method: 'upi', couponCode: 'FIRST100', items: [{ slug: 'nescafe-classic-instant-coffee-200g', qty: 2 }, { slug: 'bharat-pantry-basmati-rice-5kg', qty: 1 }] },
+  { n: 1014, email: 'kavya.nair@example.in', daysAgo: 6, status: 'cancelled', method: 'upi', cancelReason: 'Customer changed their mind', items: [{ slug: 'black-sequinned-evening-gown', qty: 1, size: 'S' }] },
+  { n: 1015, email: 'aditya.verma@example.in', daysAgo: 4, status: 'cancelled', method: 'cod', cancelReason: 'Order could not be delivered', items: [{ slug: 'golden-embellished-heels', qty: 1, size: 'UK 5' }] },
+  { n: 1016, email: 'meera.krishnan@example.in', daysAgo: 1, status: 'confirmed', method: 'upi', items: [{ slug: 'girls-sunny-day-summer-dress', qty: 1, size: '4-5Y' }, { slug: 'oversized-graphic-cotton-tee', qty: 1, size: 'M' }] },
+  { n: 1017, email: 'sana.sheikh@example.in', daysAgo: 1.5, status: 'delivered', method: 'upi', items: [{ slug: 'essence-lash-princess-volume-mascara', qty: 1 }, { slug: 'olay-ultra-moisture-shea-butter-body-wash', qty: 1 }] },
+  { n: 1018, email: 'customer@shopzone.in', daysAgo: 0.2, status: 'confirmed', method: 'upi', items: [{ slug: 'tara-green-crystal-drop-earrings', qty: 1 }, { slug: 'khelo-feather-shuttlecocks-pack-of-10', qty: 1 }] },
 ];
 
 const COUPONS = [
-  { code: 'WELCOME10', description: '10% off your order', type: 'percent' as const, value: 10, minSubtotal: 0 },
-  { code: 'SAVE20', description: '$20 off orders over $100', type: 'fixed' as const, value: 2000, minSubtotal: 10000 },
-  { code: 'BIGSPENDER', description: '15% off orders over $300, up to $75', type: 'percent' as const, value: 15, minSubtotal: 30000, maxDiscount: 7500 },
+  { code: 'WELCOME10', description: '10% off your first order, up to ₹300', type: 'percent' as const, value: 10, minSubtotal: 0, maxDiscount: 30000, expiresAt: daysFromNow(120) },
+  { code: 'SAVE500', description: 'Flat ₹500 off on orders above ₹2,999', type: 'fixed' as const, value: 50000, minSubtotal: 299900, expiresAt: daysFromNow(120) },
+  { code: 'FESTIVE15', description: '15% off festive picks, up to ₹1,500', type: 'percent' as const, value: 15, minSubtotal: 199900, maxDiscount: 150000, usageLimit: 500, expiresAt: daysFromNow(60) },
+  { code: 'FIRST100', description: 'Flat ₹100 off on orders above ₹499', type: 'fixed' as const, value: 10000, minSubtotal: 49900, expiresAt: daysFromNow(120) },
 ];
 
 async function main() {
   await connectDB();
-  await Promise.all([Product.deleteMany({}), Category.deleteMany({}), Coupon.deleteMany({}), Review.deleteMany({})]);
+  await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
 
-  const catDocs = await Category.insertMany(cats.map((c) => ({ name: c.name, slug: slugify(c.name), description: c.description })));
-  const rnd = (seed: string) => parseInt(crypto.createHash('md5').update(seed).digest('hex').slice(0, 6), 16);
-
-  for (const [title, brand, ci, price, compare, shape, color, tags, description] of P) {
-    const cat = cats[ci];
-    const slug = slugify(title);
-    const variants = (cat.sizes ?? [undefined]).flatMap((size) =>
-      cat.colors.map((c) => ({
-        sku: `${slug.slice(0, 10).toUpperCase()}-${(size ?? 'OS').replace('/', '')}-${c.slice(0, 3).toUpperCase()}`,
-        size,
-        color: c,
-        stock: 4 + (rnd(slug + size + c) % 40),
-      })),
+  // ---------- categories ----------
+  for (const c of catalog.categories) {
+    await Category.updateOne(
+      { slug: c.slug },
+      { $set: { name: c.name, description: c.description, image: c.image, subcategories: c.subcategories, sortOrder: c.sortOrder, isActive: true } },
+      { upsert: true },
     );
-    // a couple of deliberately low-stock items so the admin low-stock alert has something to show
-    if (title.startsWith('Loop') || title.startsWith('Vinyl')) variants[0].stock = 2;
-    await new Product({
-      title,
-      slug,
-      description,
-      price: price * 100,
-      compareAtPrice: compare ? compare * 100 : undefined,
-      images: [1, 2, 3].map((n) => `https://picsum.photos/seed/${slug}-${n}/900/1100`),
-      category: catDocs[ci]._id,
-      brand,
+  }
+  const catDocs = await Category.find({ slug: { $in: catalog.categories.map((c: any) => c.slug) } }).lean();
+  const catBySlug = new Map(catDocs.map((c) => [c.slug, c]));
+
+  // ---------- products ----------
+  const productOps = catalog.products.map((p: any) => {
+    const variants = p.variants.map((v: any) => stripUndefined({ sku: v.sku, size: v.size, color: v.color, stock: v.stock }));
+    const totalStock = variants.reduce((n: number, v: any) => n + v.stock, 0);
+    const set = stripUndefined({
+      title: p.title,
+      description: p.description,
+      price: p.price,
+      compareAtPrice: p.compareAtPrice,
+      discountPercent: p.discountPercent,
+      images: p.images,
+      category: catBySlug.get(p.category)!._id,
+      subcategory: p.subcategory ?? '',
+      brand: p.brand,
       variants,
-      tags,
-      soldCount: rnd(slug) % 120,
-      ratingAverage: 3.8 + (rnd(slug + 'r') % 12) / 10,
-      ratingCount: 8 + (rnd(slug + 'c') % 90),
-      viewer: { shape, color },
-    }).save();
+      specs: p.specs ?? [],
+      gstRate: p.gstRate,
+      hsnCode: p.hsnCode,
+      returnDays: p.returnDays,
+      ratingAverage: p.ratingAverage,
+      ratingCount: p.ratingCount,
+      tags: p.tags ?? [],
+      isActive: true,
+      isFeatured: Boolean(p.isFeatured),
+      isTrending: Boolean(p.isTrending),
+      isBestseller: Boolean(p.isBestseller),
+      isNewArrival: Boolean(p.isNewArrival),
+      isDemoData: true,
+      totalStock,
+      soldCount: p.soldCount ?? 0,
+    });
+    return { updateOne: { filter: { slug: p.slug }, update: { $set: set }, upsert: true } };
+  });
+  await Product.bulkWrite(productOps as any);
+
+  const productDocs = await Product.find({ slug: { $in: catalog.products.map((p: any) => p.slug) } }).lean();
+  const prodBySlug = new Map(productDocs.map((p) => [p.slug, p]));
+
+  // Remove legacy demo data from the original starter seed (Audio/Wearables/Home/Bags/Footwear/Desk).
+  const legacySlugs = ['audio', 'wearables', 'home', 'bags', 'footwear', 'desk'];
+  const newSlugs = new Set<string>(catalog.products.map((p: any) => p.slug));
+  const legacyCats = await Category.find({ slug: { $in: legacySlugs } }).select('_id slug').lean();
+  if (legacyCats.length) {
+    const legacyIds = legacyCats.map((c) => c._id);
+    const legacyProducts = await Product.find({ category: { $in: legacyIds }, slug: { $nin: [...newSlugs] } }).select('_id').lean();
+    if (legacyProducts.length) {
+      await Review.deleteMany({ product: { $in: legacyProducts.map((p) => p._id) } });
+      await Product.deleteMany({ _id: { $in: legacyProducts.map((p) => p._id) } });
+    }
+    await Category.deleteMany({ _id: { $in: legacyCats.filter((c) => !catBySlug.has(c.slug)).map((c) => c._id) } });
+  }
+  await Coupon.deleteMany({ code: { $in: ['SAVE20', 'BIGSPENDER'] } });
+
+  // ---------- coupons ----------
+  for (const c of COUPONS) {
+    const { code, ...rest } = c;
+    await Coupon.updateOne({ code }, { $set: rest, $setOnInsert: { code, usedCount: 0 } }, { upsert: true });
   }
 
-  for (const c of COUPONS) await Coupon.create(c);
-
-  const password = env.ADMIN_PASSWORD ?? crypto.randomBytes(9).toString('base64url') + '9';
-  await User.findOneAndUpdate(
+  // ---------- users ----------
+  const adminPassword = env.ADMIN_PASSWORD ?? FALLBACK_ADMIN_PASSWORD;
+  await User.updateOne(
     { email: env.ADMIN_EMAIL },
-    { name: 'Store Admin', email: env.ADMIN_EMAIL, passwordHash: await bcrypt.hash(password, 12), role: 'admin', emailVerified: true, isActive: true },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    {
+      $set: {
+        name: 'ShopZone Admin',
+        email: env.ADMIN_EMAIL,
+        passwordHash: await bcrypt.hash(adminPassword, 12),
+        role: 'admin',
+        emailVerified: true,
+        isActive: true,
+      },
+    },
+    { upsert: true },
   );
 
-  console.log(`\nSeeded ${cats.length} categories, ${P.length} products, ${COUPONS.length} coupons.`);
-  console.log(`Admin login: ${env.ADMIN_EMAIL}  /  ${env.ADMIN_PASSWORD ? '(the ADMIN_PASSWORD you set)' : password}`);
-  console.log(`Coupons: ${COUPONS.map((c) => c.code).join(', ')}\n`);
+  const customerHash = await bcrypt.hash(CUSTOMER_PASSWORD, 12);
+  for (const [idx, c] of CUSTOMERS.entries()) {
+    const wishlist =
+      idx === 0
+        ? ['blue-tote-handbag', 'dior-jadore-eau-de-parfum-100ml', 'nike-air-jordan-1-retro-high-red-and-black', 'warm-glow-table-lamp']
+            .map((s) => prodBySlug.get(s)?._id)
+            .filter(Boolean)
+        : [];
+    await User.updateOne(
+      { email: c.email },
+      {
+        $set: {
+          name: c.name,
+          email: c.email,
+          passwordHash: customerHash,
+          role: 'customer',
+          emailVerified: true,
+          isActive: true,
+          addresses: c.addresses,
+          wishlist,
+        },
+      },
+      { upsert: true },
+    );
+  }
+  const customerDocs = await User.find({ email: { $in: CUSTOMERS.map((c) => c.email) } }).lean();
+  const custByEmail = new Map(customerDocs.map((u) => [u.email, u]));
+
+  // ---------- reviews ----------
+  const reviewsBySlug = new Map<string, any[]>();
+  for (const r of catalog.reviews) {
+    const list = reviewsBySlug.get(r.productSlug) ?? [];
+    list.push(r);
+    reviewsBySlug.set(r.productSlug, list);
+  }
+  const reviewOps: any[] = [];
+  catalog.products.forEach((p: any, productIndex: number) => {
+    const product = prodBySlug.get(p.slug);
+    if (!product) return;
+    const list = reviewsBySlug.get(p.slug) ?? [];
+    list.forEach((r, reviewIndex) => {
+      const reviewer = customerDocs[(productIndex + reviewIndex) % customerDocs.length];
+      const created = daysAgo(r.daysAgo ?? 10 + reviewIndex * 3);
+      reviewOps.push({
+        updateOne: {
+          filter: { product: product._id, user: reviewer._id },
+          update: {
+            $set: { userName: r.reviewerName, rating: r.rating, title: r.title, body: r.body, verifiedPurchase: true, updatedAt: created },
+            $setOnInsert: { product: product._id, user: reviewer._id, createdAt: created },
+          },
+          upsert: true,
+        },
+      });
+    });
+  });
+  if (reviewOps.length) await Review.collection.bulkWrite(reviewOps, { ordered: false });
+
+  // ---------- demo orders ----------
+  const couponMap = new Map(COUPONS.map((c) => [c.code, c]));
+  for (const spec of DEMO_ORDERS) {
+    const orderNumber = `SZ-DEMO-${spec.n}`;
+    if (await Order.exists({ orderNumber })) continue;
+
+    const customer = custByEmail.get(spec.email);
+    if (!customer) continue;
+    const addr = customer.addresses[0] as any;
+    const shippingAddress = {
+      fullName: addr.fullName,
+      line1: addr.line1,
+      ...(addr.line2 ? { line2: addr.line2 } : {}),
+      city: addr.city,
+      state: addr.state,
+      postalCode: addr.postalCode,
+      country: 'IN',
+      phone: addr.phone,
+      ...(addr.label ? { label: addr.label } : {}),
+    };
+
+    const items: any[] = [];
+    const priceLines: { lineTotal: number; gstRate: number }[] = [];
+    for (const it of spec.items) {
+      const p = prodBySlug.get(it.slug);
+      if (!p) throw new Error(`Demo order ${orderNumber}: unknown product ${it.slug}`);
+      const variant =
+        p.variants.find((v) => (!it.size || v.size === it.size) && (!it.color || v.color === it.color)) ??
+        p.variants.find((v) => v.stock > 0) ??
+        p.variants[0];
+      const lineTotal = p.price * it.qty;
+      priceLines.push({ lineTotal, gstRate: p.gstRate });
+      items.push({
+        product: p._id,
+        sku: variant.sku,
+        title: p.title,
+        brand: p.brand,
+        image: p.images[0],
+        variantLabel: [variant.size, variant.color].filter(Boolean).join(' / '),
+        unitPrice: p.price,
+        qty: it.qty,
+        gstRate: p.gstRate,
+      });
+    }
+    const subtotal = priceLines.reduce((n, l) => n + l.lineTotal, 0);
+    let discount = 0;
+    let couponCode: string | undefined;
+    if (spec.couponCode) {
+      const coupon = couponMap.get(spec.couponCode);
+      const r = evaluateCoupon(coupon ? { ...coupon, usedCount: 0, isActive: true } : null, subtotal);
+      if (!r.error && coupon) {
+        discount = r.discount;
+        couponCode = coupon.code;
+      }
+    }
+    const totals = computeTotals({ lines: priceLines, subtotal, discount, shippingMethod: 'standard' });
+
+    const placedAt = daysAgo(spec.daysAgo);
+    const now = new Date();
+    const isCancelled = spec.status === 'cancelled';
+    const isDelivered = spec.status === 'delivered';
+    const isCod = spec.method === 'cod';
+    const wasPaid = isCod ? isDelivered : true;
+    const deliveredAt = isDelivered ? new Date(Math.min(now.getTime(), placedAt.getTime() + Math.max(2, Math.min(4, spec.daysAgo * 0.6)) * 24 * 3600 * 1000)) : undefined;
+    const cancelledAt = isCancelled ? new Date(Math.min(now.getTime(), placedAt.getTime() + 12 * 3600 * 1000)) : undefined;
+    const trackingNumber = ['shipped', 'out_for_delivery', 'delivered'].includes(spec.status) ? `SZDEMO${crypto.createHash('md5').update(orderNumber).digest('hex').slice(0, 6).toUpperCase()}` : undefined;
+
+    let paymentStatus: string;
+    let refundedCents = 0;
+    if (isCancelled) paymentStatus = isCod ? 'pending' : 'refunded';
+    else paymentStatus = wasPaid ? 'paid' : 'pending';
+    if (isCancelled && !isCod) refundedCents = totals.total;
+
+    const progress: Record<string, string[]> = {
+      confirmed: [],
+      processing: ['processing'],
+      shipped: ['processing', 'shipped'],
+      out_for_delivery: ['processing', 'shipped', 'out_for_delivery'],
+      delivered: ['processing', 'shipped', 'out_for_delivery', 'delivered'],
+      cancelled: [],
+    };
+    const seq: string[] = ['placed'];
+    if (!isCod) seq.push('paid');
+    if (isCod && !isCancelled) seq.push('confirmed');
+    if (isCancelled) seq.push('cancelled');
+    else seq.push(...progress[spec.status]);
+    if (isCancelled && !isCod) seq.push('refunded');
+
+    const endAt = deliveredAt ?? cancelledAt ?? now;
+    const notes: Record<string, string> = {
+      placed: isCod ? 'Order placed — Cash on Delivery' : 'Order placed',
+      paid: 'Payment received (demo)',
+      confirmed: 'Order confirmed',
+      processing: 'Packing your order',
+      shipped: `Shipped (simulated tracking ${trackingNumber ?? ''})`.trim(),
+      out_for_delivery: 'Out for delivery',
+      delivered: 'Delivered',
+      cancelled: spec.cancelReason ?? 'Order cancelled',
+      refunded: 'Demo refund processed',
+    };
+    const timeline = seq.map((status, k) => ({
+      status,
+      note: status === 'paid' && isCod && isDelivered ? 'Cash collected on delivery' : notes[status],
+      at: new Date(placedAt.getTime() + ((endAt.getTime() - placedAt.getTime()) * k) / Math.max(1, seq.length - 1)),
+    }));
+    if (isCod && isDelivered) {
+      timeline.push({ status: 'paid', note: 'Cash collected on delivery', at: deliveredAt! });
+    }
+
+    const doc = stripUndefined({
+      orderNumber,
+      user: customer._id,
+      email: spec.email,
+      items,
+      shippingAddress,
+      shippingMethod: 'standard',
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      shipping: totals.shipping,
+      tax: totals.tax,
+      taxableValue: totals.taxableValue,
+      gstBreakdown: totals.gstBreakdown,
+      total: totals.total,
+      couponCode,
+      paymentMethod: spec.method,
+      paymentGateway: isCod ? 'cod' : 'demo',
+      paymentStatus,
+      paymentReference: isCod ? undefined : spec.method === 'upi' ? `DEMO-UPI-${spec.email.split('@')[0]}@okbank` : `DEMO-CARD-****${String(4000 + (spec.n % 900)).slice(-4)}`,
+      fulfillmentStatus: spec.status,
+      stockReserved: false,
+      refundedCents,
+      paidAt: wasPaid ? (isCod ? deliveredAt : new Date(placedAt.getTime() + 5 * 60 * 1000)) : undefined,
+      codCollectedAt: isCod && isDelivered ? deliveredAt : undefined,
+      deliveredAt,
+      cancelledAt,
+      cancelReason: spec.cancelReason,
+      expectedDeliveryDate: addBusinessDays(placedAt, 4),
+      trackingNumber,
+      trackingCarrier: undefined,
+      simulatedTracking: Boolean(trackingNumber),
+      timeline,
+      createdAt: placedAt,
+      updatedAt: timeline[timeline.length - 1]?.at ?? placedAt,
+    });
+    await Order.collection.updateOne({ orderNumber }, { $setOnInsert: doc as any }, { upsert: true });
+  }
+
+  // Coupon usage reflects orders that actually used each code.
+  for (const c of COUPONS) {
+    const used = await Order.countDocuments({ couponCode: c.code, paymentStatus: { $in: ['paid', 'partially_refunded', 'refunded'] } });
+    await Coupon.updateOne({ code: c.code }, { $set: { usedCount: used } });
+  }
+
+  const [nCats, nProducts, nReviews, nOrders, nUsers] = await Promise.all([
+    Category.countDocuments(),
+    Product.countDocuments({ isDemoData: true }),
+    Review.countDocuments(),
+    Order.countDocuments(),
+    User.countDocuments(),
+  ]);
+  console.log(`\nSeeded ShopZone (idempotent):`);
+  console.log(`  ${nCats} categories, ${nProducts} catalogue products, ${nReviews} reviews, ${nOrders} orders, ${nUsers} users`);
+  console.log(`  Coupons: ${COUPONS.map((c) => c.code).join(', ')}`);
+  console.log(`  Demo customer: customer@shopzone.in / ${CUSTOMER_PASSWORD}`);
+  console.log(`  Admin: ${env.ADMIN_EMAIL} / ${env.ADMIN_PASSWORD ? '(ADMIN_PASSWORD from backend/.env)' : FALLBACK_ADMIN_PASSWORD}\n`);
   await mongoose.disconnect();
 }
 main().catch((e) => {

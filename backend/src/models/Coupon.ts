@@ -1,11 +1,13 @@
 import { Schema, model } from 'mongoose';
 
 export interface ICoupon {
+  _id: any;
   code: string;
   description?: string;
   type: 'percent' | 'fixed';
-  /** percent: 1-100, fixed: integer cents */
+  /** percent: 1-100, fixed: integer paise (INR) */
   value: number;
+  /** Minimum order subtotal in paise (before discount). */
   minSubtotal: number;
   maxDiscount?: number;
   expiresAt?: Date;
@@ -28,4 +30,5 @@ const schema = new Schema<ICoupon>(
   },
   { timestamps: true },
 );
+schema.index({ isActive: 1, expiresAt: 1 });
 export const Coupon = model<ICoupon>('Coupon', schema);

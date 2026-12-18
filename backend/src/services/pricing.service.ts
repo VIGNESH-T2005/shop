@@ -1,23 +1,27 @@
 import { Types } from 'mongoose';
-import { env } from '../config/env';
 import { Coupon, ICoupon } from '../models/Coupon';
 import { IProduct, Product } from '../models/Product';
+import { formatINR } from '../utils/india';
 
 export interface CartItemInput {
   productId: string;
   sku: string;
   qty: number;
 }
+
+/** All money values in this service are integer paise (INR) and inclusive of GST. */
+export const FREE_SHIPPING_THRESHOLD = 99900; // ₹999
+
 export const SHIPPING_METHODS = {
-  standard: { id: 'standard', label: 'Standard', eta: '3–5 business days', cents: 500, freeOverCents: 10000 },
-  express: { id: 'express', label: 'Express', eta: '1–2 business days', cents: 1500, freeOverCents: null as number | null },
+  standard: { id: 'standard', label: 'Standard Delivery', eta: '3–5 business days', cents: 4900, freeOverCents: FREE_SHIPPING_THRESHOLD as number | null },
+  express: { id: 'express', label: 'Express Delivery', eta: '1–2 business days', cents: 14900, freeOverCents: null as number | null },
 } as const;
 export type ShippingMethodId = keyof typeof SHIPPING_METHODS;
 
-export function shippingCost(method: ShippingMethodId, taxableSubtotal: number) {
+export function shippingCost(method: ShippingMethodId, subtotalAfterDiscount: number) {
   const m = SHIPPING_METHODS[method];
-  if (taxableSubtotal <= 0) return 0;
-  if (m.freeOverCents !== null && taxableSubtotal >= m.freeOverCents) return 0;
+  if (subtotalAfterDiscount <= 0) return 0;
+  if (m.freeOverCents !== null && subtotalAfterDiscount >= m.freeOverCents) return 0;
   return m.cents;
 }
 
@@ -33,18 +37,58 @@ export function evaluateCoupon(
     return { discount: 0, error: 'That coupon has reached its usage limit.' };
   }
   if (subtotal < coupon.minSubtotal) {
-    return { discount: 0, error: `Spend at least $${(coupon.minSubtotal / 100).toFixed(2)} to use this coupon.` };
+    return { discount: 0, error: `Add items worth ${formatINR(coupon.minSubtotal - subtotal)} more to use this coupon.` };
   }
   let discount = coupon.type === 'percent' ? Math.floor((subtotal * Math.min(coupon.value, 100)) / 100) : coupon.value;
   if (coupon.maxDiscount) discount = Math.min(discount, coupon.maxDiscount);
   return { discount: Math.min(discount, subtotal) };
 }
 
-export function computeTotals(p: { subtotal: number; discount: number; shippingMethod: ShippingMethodId; taxRate: number }) {
-  const taxable = Math.max(0, p.subtotal - p.discount);
-  const shipping = shippingCost(p.shippingMethod, taxable);
-  const tax = Math.round(taxable * p.taxRate);
-  return { subtotal: p.subtotal, discount: p.discount, shipping, tax, total: taxable + shipping + tax };
+export interface GstBucket {
+  rate: number;
+  taxable: number;
+  tax: number;
+}
+
+/**
+ * Prices are GST-inclusive, so GST is extracted from the selling price rather than added on top.
+ * Coupon discounts are spread across lines proportionally before extracting tax at each line's own rate.
+ * Shipping is charged inclusive of 18% GST.
+ */
+export function computeTotals(p: {
+  lines: { lineTotal: number; gstRate: number }[];
+  subtotal: number;
+  discount: number;
+  shippingMethod: ShippingMethodId;
+}) {
+  const subtotal = p.subtotal;
+  const discount = Math.min(p.discount, subtotal);
+  const net = subtotal - discount;
+  const shipping = shippingCost(p.shippingMethod, net);
+  const buckets = new Map<number, GstBucket>();
+  const add = (rate: number, taxable: number, tax: number) => {
+    const b = buckets.get(rate) ?? { rate, taxable: 0, tax: 0 };
+    b.taxable += taxable;
+    b.tax += tax;
+    buckets.set(rate, b);
+  };
+  let allocated = 0;
+  p.lines.forEach((line, idx) => {
+    const isLast = idx === p.lines.length - 1;
+    const lineDiscount = isLast ? discount - allocated : subtotal > 0 ? Math.round((discount * line.lineTotal) / subtotal) : 0;
+    allocated += lineDiscount;
+    const lineNet = Math.max(0, line.lineTotal - lineDiscount);
+    const taxable = Math.round((lineNet * 100) / (100 + line.gstRate));
+    add(line.gstRate, taxable, lineNet - taxable);
+  });
+  if (shipping > 0) {
+    const taxable = Math.round((shipping * 100) / 118);
+    add(18, taxable, shipping - taxable);
+  }
+  const gstBreakdown = [...buckets.values()].filter((b) => b.taxable > 0 || b.tax > 0).sort((a, b) => a.rate - b.rate);
+  const tax = gstBreakdown.reduce((n, b) => n + b.tax, 0);
+  const taxableValue = gstBreakdown.reduce((n, b) => n + b.taxable, 0);
+  return { subtotal, discount, shipping, tax, taxableValue, total: net + shipping, gstBreakdown };
 }
 
 export interface PricedLine {
@@ -52,12 +96,14 @@ export interface PricedLine {
   sku: string;
   slug: string;
   title: string;
+  brand: string;
   image?: string;
   variantLabel: string;
   unitPrice: number;
   qty: number;
   lineTotal: number;
   stock: number;
+  gstRate: number;
 }
 export interface CartIssue {
   productId: string;
@@ -75,7 +121,7 @@ export async function priceCart(rawItems: CartItemInput[], opts: { couponCode?: 
     merged.set(k, { ...i, qty: Math.min(99, (prev?.qty ?? 0) + i.qty) });
   }
   const ids = [...new Set([...merged.values()].map((i) => i.productId))];
-  const products = (await Product.find({ _id: { $in: ids }, isActive: true }).lean()) as IProduct[];
+  const products = (await Product.find({ _id: { $in: ids }, isActive: true }).lean()) as unknown as IProduct[];
   const byId = new Map(products.map((p) => [String(p._id), p]));
 
   const lines: PricedLine[] = [];
@@ -100,12 +146,14 @@ export async function priceCart(rawItems: CartItemInput[], opts: { couponCode?: 
       sku: v.sku,
       slug: p.slug,
       title: p.title,
+      brand: p.brand,
       image: p.images[0],
       variantLabel: [v.size, v.color].filter(Boolean).join(' / '),
       unitPrice: p.price,
       qty,
       lineTotal: p.price * qty,
       stock: v.stock,
+      gstRate: p.gstRate ?? 18,
     });
   }
 
@@ -113,7 +161,7 @@ export async function priceCart(rawItems: CartItemInput[], opts: { couponCode?: 
   let discount = 0;
   let coupon: { code: string; description?: string } | null = null;
   let couponError: string | undefined;
-  if (opts.couponCode && lines.length) {
+  if (opts.couponCode && opts.couponCode.trim() && lines.length) {
     const doc = await Coupon.findOne({ code: opts.couponCode.trim().toUpperCase() }).lean();
     const r = evaluateCoupon(doc, subtotal);
     if (r.error) couponError = r.error;
@@ -122,8 +170,23 @@ export async function priceCart(rawItems: CartItemInput[], opts: { couponCode?: 
       coupon = { code: doc!.code, description: doc!.description };
     }
   }
-  const totals = computeTotals({ subtotal, discount, shippingMethod: opts.shippingMethod ?? 'standard', taxRate: env.TAX_RATE });
-  return { lines, issues, coupon, couponError, ...totals, shippingMethod: opts.shippingMethod ?? 'standard' };
+  const shippingMethod = opts.shippingMethod ?? 'standard';
+  const totals = computeTotals({
+    lines: lines.map((l) => ({ lineTotal: l.lineTotal, gstRate: l.gstRate })),
+    subtotal,
+    discount,
+    shippingMethod,
+  });
+  return {
+    lines,
+    issues,
+    coupon,
+    couponError,
+    ...totals,
+    shippingMethod,
+    freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+    freeShippingGap: Math.max(0, FREE_SHIPPING_THRESHOLD - (subtotal - discount)),
+  };
 }
 const pick = (i: CartItemInput) => ({ productId: i.productId, sku: i.sku });
 

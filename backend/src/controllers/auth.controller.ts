@@ -5,7 +5,15 @@ import { User, publicUser } from '../models/User';
 import { ApiError } from '../utils/ApiError';
 import { clearAuthCookies } from '../utils/cookies';
 
-export const config = asyncHandler(async (_req, res) => ok(res, { googleEnabled: auth.googleEnabled(), googleClientId: auth.googleEnabled() ? env.GOOGLE_CLIENT_ID : null }));
+export const config = asyncHandler(async (_req, res) =>
+  ok(res, {
+    googleEnabled: auth.googleEnabled(),
+    googleClientId: auth.googleEnabled() ? env.GOOGLE_CLIENT_ID : null,
+    stripeEnabled: Boolean(env.STRIPE_SECRET_KEY),
+    demoPaymentsEnabled: true,
+    freeShippingThreshold: 99900,
+  }),
+);
 export const register = asyncHandler(async (req, res) => ok(res, { user: await auth.register(res, req.body) }, undefined, 201));
 export const login = asyncHandler(async (req, res) => ok(res, { user: await auth.login(res, req.body) }));
 export const google = asyncHandler(async (req, res) => ok(res, { user: await auth.googleLogin(res, req.body.credential) }));
@@ -39,9 +47,9 @@ export const changePassword = asyncHandler(async (req, res) => {
   ok(res, { changed: true });
 });
 export const updateProfile = asyncHandler(async (req, res) => {
-  const u = await User.findByIdAndUpdate(req.user!.id, { name: req.body.name }, { new: true });
+  const u = await User.findByIdAndUpdate(req.user!.id, { name: req.body.name }, { new: true }).select('+passwordHash');
   if (!u) throw new ApiError(404, 'Account not found.', 'NOT_FOUND');
-  ok(res, { user: publicUser(u) });
+  ok(res, { user: publicUser(u, Boolean(u.passwordHash)) });
 });
 export const addAddress = asyncHandler(async (req, res) => {
   const u = await User.findById(req.user!.id);

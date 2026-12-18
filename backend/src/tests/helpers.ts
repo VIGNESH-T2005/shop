@@ -24,10 +24,21 @@ export async function makeProduct(over: Record<string, unknown> = {}) {
     title: 'Test Product',
     slug: `test-product-${Math.random().toString(36).slice(2, 8)}`,
     description: 'A product for tests.',
-    price: 5000,
+    price: 50000, // ₹500, GST-inclusive
+    gstRate: 12,
     category: cat._id,
     brand: 'TestBrand',
     variants: [{ sku: 'SKU-1', color: 'Red', stock: 5 }],
     ...over,
   }).save();
 }
+
+export const indianAddress = {
+  fullName: 'Ananya Iyer',
+  line1: '12, Kasturi Estate, Alwarpet',
+  city: 'Chennai',
+  state: 'Tamil Nadu',
+  postalCode: '600018',
+  country: 'IN',
+  phone: '9840012345',
+};

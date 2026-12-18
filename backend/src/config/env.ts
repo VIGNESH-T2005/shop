@@ -15,14 +15,13 @@ const schema = z.object({
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
   EMAIL_PROVIDER: z.enum(['none', 'smtp', 'resend']).default('none'),
-  EMAIL_FROM: z.string().default('Shop-Zone <no-reply@example.com>'),
+  EMAIL_FROM: z.string().default('ShopZone <no-reply@shopzone.example>'),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().optional(),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
-  TAX_RATE: z.coerce.number().min(0).max(1).default(0.08),
-  ADMIN_EMAIL: z.string().email().default('admin@shop-zone.dev'),
+  ADMIN_EMAIL: z.string().email().default('admin@shopzone.in'),
   ADMIN_PASSWORD: z.string().optional(),
 });
 

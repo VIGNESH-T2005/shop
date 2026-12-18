@@ -67,11 +67,22 @@ describe('auth', () => {
     expect((await request(app).post('/api/auth/login').set(H).send({ email: creds.email, password: 'brand-new-pass-1' })).status).toBe(200);
     expect((await request(app).post('/api/auth/reset-password').set(H).send({ token, password: 'another-pass-22' })).status).toBe(400);
   });
-  it('shows a clear setup error instead of simulating Google login', async () => {
+  it('rejects a token as soon as the account is disabled', async () => {
+    const reg = await request(app).post('/api/auth/register').set(H).send(creds);
+    const cookies = cookiesOf(reg);
+    expect((await request(app).get('/api/auth/me').set('Cookie', cookies)).status).toBe(200);
+    await User.updateOne({ email: creds.email }, { isActive: false });
+    expect((await request(app).get('/api/auth/me').set('Cookie', cookies)).status).toBe(401);
+  });
+  it('handles Google login honestly: setup error when unconfigured, invalid token when configured', async () => {
     const cfg = await request(app).get('/api/auth/config');
-    expect(cfg.body.data.googleEnabled).toBe(false);
     const res = await request(app).post('/api/auth/google').set(H).send({ credential: 'x'.repeat(40) });
-    expect(res.status).toBe(503);
-    expect(res.body.error.code).toBe('GOOGLE_NOT_CONFIGURED');
+    if (cfg.body.data.googleEnabled) {
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('GOOGLE_INVALID');
+    } else {
+      expect(res.status).toBe(503);
+      expect(res.body.error.code).toBe('GOOGLE_NOT_CONFIGURED');
+    }
   });
 });

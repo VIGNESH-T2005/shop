@@ -10,7 +10,7 @@ export interface IAddress {
   state: string;
   postalCode: string;
   country: string;
-  phone?: string;
+  phone: string;
   isDefault?: boolean;
 }
 export interface IUser {
@@ -40,11 +40,27 @@ export const addressSchema = new Schema<IAddress>({
   line2: { type: String, trim: true, maxlength: 150 },
   city: { type: String, required: true, trim: true, maxlength: 80 },
   state: { type: String, required: true, trim: true, maxlength: 80 },
-  postalCode: { type: String, required: true, trim: true, maxlength: 20 },
-  country: { type: String, required: true, trim: true, maxlength: 2, uppercase: true, default: 'US' },
-  phone: { type: String, trim: true, maxlength: 30 },
+  postalCode: { type: String, required: true, trim: true, maxlength: 10 },
+  country: { type: String, required: true, trim: true, maxlength: 2, uppercase: true, default: 'IN' },
+  phone: { type: String, trim: true, maxlength: 15, default: '' },
   isDefault: { type: Boolean, default: false },
 });
+// Address subdocuments do not need an _id when embedded in order snapshots.
+export const orderAddressSchema = new Schema<IAddress>(
+  {
+    label: { type: String, trim: true, maxlength: 40 },
+    fullName: { type: String, required: true, trim: true, maxlength: 100 },
+    line1: { type: String, required: true, trim: true, maxlength: 150 },
+    line2: { type: String, trim: true, maxlength: 150 },
+    city: { type: String, required: true, trim: true, maxlength: 80 },
+    state: { type: String, required: true, trim: true, maxlength: 80 },
+    postalCode: { type: String, required: true, trim: true, maxlength: 10 },
+    country: { type: String, required: true, trim: true, maxlength: 2, uppercase: true, default: 'IN' },
+    phone: { type: String, trim: true, maxlength: 15, default: '' },
+    isDefault: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
 
 const userSchema = new Schema<IUser>(
   {
@@ -68,6 +84,7 @@ const userSchema = new Schema<IUser>(
 );
 userSchema.index({ verifyTokenHash: 1 }, { sparse: true });
 userSchema.index({ resetTokenHash: 1 }, { sparse: true });
+userSchema.index({ role: 1, isActive: 1 });
 
 export const User = model<IUser>('User', userSchema);
 
