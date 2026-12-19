@@ -93,6 +93,19 @@ export function checkServiceability(rawPincode: string): Serviceability {
     };
   }
   const info = PIN_PREFIXES[pincode.slice(0, 3)] ?? REGION_FALLBACK[pincode[0]];
+  if (!info) {
+    // First digits outside the postal regions we serve (e.g. 9xxxxx) are not deliverable.
+    return {
+      pincode,
+      serviceable: false,
+      city: null,
+      state: null,
+      codAvailable: false,
+      eta: null,
+      estimatedDays: null,
+      message: 'Sorry, we do not deliver to this PIN code yet.',
+    };
+  }
   const metro = Boolean((PIN_PREFIXES[pincode.slice(0, 3)] ?? {}).metro);
   const estimatedDays = metro
     ? { standard: [2, 4] as [number, number], express: [1, 2] as [number, number] }

@@ -2,7 +2,6 @@ import { asyncHandler, ok } from '../utils/http';
 import * as admin from '../services/admin.service';
 import * as products from '../services/product.service';
 import * as orders from '../services/order.service';
-import { Category } from '../models/Category';
 import { Coupon } from '../models/Coupon';
 import { ApiError } from '../utils/ApiError';
 
@@ -20,7 +19,7 @@ export const deleteProduct = asyncHandler(async (req, res) => {
   ok(res, { deleted: true });
 });
 
-export const listCategories = asyncHandler(async (_req, res) => ok(res, await Category.find().sort({ sortOrder: 1, name: 1 }).lean()));
+export const listCategories = asyncHandler(async (_req, res) => ok(res, await admin.listCategories()));
 export const createCategory = asyncHandler(async (req, res) => ok(res, await admin.saveCategory(undefined, req.body), undefined, 201));
 export const updateCategory = asyncHandler(async (req, res) => ok(res, await admin.saveCategory(req.params.id, req.body)));
 export const deleteCategory = asyncHandler(async (req, res) => {

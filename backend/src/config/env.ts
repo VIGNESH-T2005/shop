@@ -21,7 +21,7 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
-  ADMIN_EMAIL: z.string().email().default('admin@shopzone.in'),
+  ADMIN_EMAIL: z.string().email().default('admin@shop-zone.dev'),
   ADMIN_PASSWORD: z.string().optional(),
 });
 

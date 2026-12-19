@@ -98,6 +98,14 @@ export async function stats() {
 }
 
 // ---------- categories ----------
+export async function listCategories() {
+  const [cats, counts] = await Promise.all([
+    Category.find().sort({ sortOrder: 1, name: 1 }).lean(),
+    Product.aggregate([{ $group: { _id: '$category', count: { $sum: 1 } } }]),
+  ]);
+  const byCat = new Map(counts.map((c) => [String(c._id), c.count as number]));
+  return cats.map((c) => ({ ...c, productCount: byCat.get(String(c._id)) ?? 0 }));
+}
 export async function saveCategory(id: string | undefined, input: any) {
   const subcategories = (input.subcategories ?? []).map((s: any) => ({
     slug: s.slug || slugify(s.name),
