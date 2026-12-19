@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="ShopZone">
+  <rect width="800" height="1000" fill="#FBF3E7" />
+  <rect x="24" y="24" width="752" height="952" rx="36" fill="none" stroke="#EAE0CD" stroke-width="2" />
+  <path d="M180 780V420a220 220 0 0 1 440 0v360" fill="none" stroke="#7B1835" stroke-opacity="0.1" stroke-width="2" />
+  <rect x="336" y="392" width="128" height="118" rx="18" fill="none" stroke="#7B1835" stroke-width="9" />
+  <path d="M368 392a32 32 0 0 1 64 0" fill="none" stroke="#7B1835" stroke-width="9" stroke-linecap="round" />
+  <circle cx="400" cy="456" r="14" fill="#BA4612" />
+  <text x="400" y="588" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-size="42" font-weight="800" fill="#7B1835" letter-spacing="-1">ShopZone</text>
+  <text x="400" y="628" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#6E6358">Photo unavailable</text>
+</svg>
