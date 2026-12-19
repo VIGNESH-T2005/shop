@@ -171,6 +171,7 @@ export const placeOrderBody = checkoutBody
 export const myOrdersQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),
+  status: z.enum(['active', 'delivered', 'cancelled']).optional(),
 });
 export const orderStatusBody = z.object({
   fulfillmentStatus: z.enum(['confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered']),

@@ -130,9 +130,9 @@ const DEMO_ORDERS: MockOrder[] = [
 
 const COUPONS = [
   { code: 'WELCOME10', description: '10% off your first order, up to ₹300', type: 'percent' as const, value: 10, minSubtotal: 0, maxDiscount: 30000, expiresAt: daysFromNow(120) },
-  { code: 'SAVE500', description: 'Flat ₹500 off on orders above ₹2,999', type: 'fixed' as const, value: 50000, minSubtotal: 299900, expiresAt: daysFromNow(120) },
+  { code: 'SAVE500', description: 'Flat ₹500 off on orders of ₹2,999+', type: 'fixed' as const, value: 50000, minSubtotal: 299900, expiresAt: daysFromNow(120) },
   { code: 'FESTIVE15', description: '15% off festive picks, up to ₹1,500', type: 'percent' as const, value: 15, minSubtotal: 199900, maxDiscount: 150000, usageLimit: 500, expiresAt: daysFromNow(60) },
-  { code: 'FIRST100', description: 'Flat ₹100 off on orders above ₹499', type: 'fixed' as const, value: 10000, minSubtotal: 49900, expiresAt: daysFromNow(120) },
+  { code: 'FIRST100', description: 'Flat ₹100 off on orders of ₹499+', type: 'fixed' as const, value: 10000, minSubtotal: 49900, expiresAt: daysFromNow(120) },
 ];
 
 async function main() {

@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,7 +19,7 @@ import { createApp } from '../app';
 import { Coupon } from '../models/Coupon';
 import { Order } from '../models/Order';
 import { Product } from '../models/Product';
-import { cancelOrder, fulfillPaidOrder, updateFulfillment } from '../services/order.service';
+import { cancelOrder, fulfillPaidOrder, listMine, updateFulfillment } from '../services/order.service';
 import { clearDb, indianAddress, makeProduct, startDb, stopDb } from './helpers';
 
 const app = createApp();
@@ -225,6 +226,29 @@ describe('demo payments, COD and idempotency', () => {
     expect(done?.refundedCents).toBe(done?.total);
     expect((await Product.findById(p._id))!.variants[0].stock).toBe(5);
     expect(stripeMock.refunds.create).not.toHaveBeenCalled();
+  });
+  it('filters my orders by active, delivered and cancelled status tabs', async () => {
+    const p = await makeProduct();
+    const user = new Types.ObjectId();
+    const mk = (n: number, fulfillmentStatus: string, paymentStatus = 'paid', paymentMethod = 'upi') =>
+      Order.create({
+        orderNumber: `TAB-${n}`, user, email: 'ananya@example.com', shippingAddress: indianAddress, shippingMethod: 'standard',
+        subtotal: 50000, shipping: 4900, tax: 4286, total: 54900, fulfillmentStatus, paymentStatus, paymentMethod,
+        items: [{ product: p._id, sku: 'SKU-1', title: 'Test Product', unitPrice: 50000, qty: 1 }],
+      });
+    await mk(1, 'processing');
+    await mk(2, 'shipped');
+    await mk(3, 'delivered');
+    await mk(4, 'cancelled', 'refunded');
+    await mk(5, 'pending', 'pending'); // unpaid Stripe attempt, hidden from history
+    await mk(6, 'confirmed', 'pending', 'cod'); // COD order awaiting collection still belongs in history
+
+    const all = await listMine(String(user), 1, 10);
+    expect(all.meta.total).toBe(5);
+    expect((await listMine(String(user), 1, 10, 'active')).items.map((o) => o.fulfillmentStatus).sort()).toEqual(['confirmed', 'processing', 'shipped']);
+    expect((await listMine(String(user), 1, 10, 'delivered')).meta.total).toBe(1);
+    expect((await listMine(String(user), 1, 10, 'cancelled')).items.map((o) => o.orderNumber)).toEqual(['TAB-4']);
+    expect((await listMine(String(user), 1, 10, 'delivered')).items[0].orderNumber).toBe('TAB-3');
   });
   it('rejects malformed Indian addresses', async () => {
     const p = await makeProduct();

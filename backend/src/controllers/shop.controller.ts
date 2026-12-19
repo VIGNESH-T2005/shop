@@ -56,7 +56,7 @@ export const placeOrder = asyncHandler(async (req, res) => {
 export const orderBySession = asyncHandler(async (req, res) => ok(res, await orders.getBySession(String(req.query.sessionId))));
 export const myOrders = asyncHandler(async (req, res) => {
   const q = req.query as any;
-  const { items, meta } = await orders.listMine(req.user!.id, q.page ?? 1, q.limit ?? 10);
+  const { items, meta } = await orders.listMine(req.user!.id, q.page ?? 1, q.limit ?? 10, q.status);
   ok(res, items, meta);
 });
 export const orderById = asyncHandler(async (req, res) => ok(res, await orders.getForUser(req.params.id, req.user!)));

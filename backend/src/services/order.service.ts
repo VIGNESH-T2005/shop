@@ -490,11 +490,18 @@ export async function updateFulfillment(orderId: string, input: { fulfillmentSta
   return updated;
 }
 
-export async function listMine(userId: string, page: number, limit: number) {
+export async function listMine(userId: string, page: number, limit: number, status?: 'active' | 'delivered' | 'cancelled') {
   const filter: FilterQuery<IOrder> = {
     user: userId,
     $or: [{ paymentStatus: { $ne: 'pending' } }, { paymentMethod: 'cod' }],
   };
+  if (status === 'active') {
+    filter.fulfillmentStatus = { $in: ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery'] };
+  } else if (status === 'delivered') {
+    filter.fulfillmentStatus = 'delivered';
+  } else if (status === 'cancelled') {
+    filter.fulfillmentStatus = 'cancelled';
+  }
   const [items, total] = await Promise.all([
     Order.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
     Order.countDocuments(filter),
