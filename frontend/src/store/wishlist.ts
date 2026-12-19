@@ -4,7 +4,12 @@ import { api } from '../lib/api';
 import { toast } from './ui';
 import { useAuth } from './auth';
 
-interface WishState { ids: string[]; toggle: (id: string) => Promise<void>; replace: (ids: string[]) => void; clear: () => void }
+interface WishState {
+  ids: string[];
+  toggle: (id: string) => Promise<void>;
+  replace: (ids: string[]) => void;
+  clear: () => void;
+}
 
 export const useWishlist = create<WishState>()(
   persist(

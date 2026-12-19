@@ -38,7 +38,7 @@ export function useSessionSync() {
     const unsub = useCart.subscribe((s) => {
       if (!ready) return;
       clearTimeout(t);
-      t = setTimeout(() => api('/cart', { method: 'PUT', body: { items: s.items } }).catch(() => undefined), 600);
+      t = setTimeout(() => api('/cart', { method: 'PUT', body: { items: s.items } }).catch(() => undefined), 500);
     });
     return () => {
       clearTimeout(t);

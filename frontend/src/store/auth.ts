@@ -7,8 +7,10 @@ interface AuthState {
   status: 'loading' | 'ready';
   bootstrap: () => Promise<void>;
   setUser: (u: User | null) => void;
+  refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
 }
+
 export const useAuth = create<AuthState>((set) => ({
   user: null,
   status: 'loading',
@@ -20,6 +22,10 @@ export const useAuth = create<AuthState>((set) => ({
     } catch {
       set({ user: null, status: 'ready' });
     }
+  },
+  refreshUser: async () => {
+    const r = await api<{ user: User }>('/auth/me');
+    set({ user: r.user });
   },
   logout: async () => {
     await api('/auth/logout', { method: 'POST' }).catch(() => undefined);

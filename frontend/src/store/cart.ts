@@ -25,7 +25,12 @@ export const useCart = create<CartState>()(
             : { items: [...s.items, item] };
         }),
       setQty: (productId, sku, qty) =>
-        set((s) => ({ items: qty <= 0 ? s.items.filter((i) => !same(i, productId, sku)) : s.items.map((i) => (same(i, productId, sku) ? { ...i, qty: Math.min(99, qty) } : i)) })),
+        set((s) => ({
+          items:
+            qty <= 0
+              ? s.items.filter((i) => !same(i, productId, sku))
+              : s.items.map((i) => (same(i, productId, sku) ? { ...i, qty: Math.min(99, qty) } : i)),
+        })),
       remove: (productId, sku) => set((s) => ({ items: s.items.filter((i) => !same(i, productId, sku)) })),
       replace: (items) => set({ items }),
       clear: () => set({ items: [] }),

@@ -4,9 +4,13 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../store/auth';
 import { toast } from '../store/ui';
-import type { User } from '../types';
+import type { ApiConfig, User } from '../types';
 
-declare global { interface Window { google?: any } }
+declare global {
+  interface Window {
+    google?: any;
+  }
+}
 
 function loadGsi(): Promise<void> {
   if (window.google?.accounts?.id) return Promise.resolve();
@@ -20,8 +24,18 @@ function loadGsi(): Promise<void> {
   });
 }
 
-export function GoogleButton({ redirectTo = '/', text = 'continue_with' }: { redirectTo?: string; text?: 'signin_with' | 'signup_with' | 'continue_with' }) {
-  const { data } = useQuery({ queryKey: ['auth-config'], queryFn: () => api<{ googleEnabled: boolean; googleClientId: string | null }>('/auth/config'), staleTime: Infinity });
+export function GoogleButton({
+  redirectTo = '/',
+  text = 'continue_with',
+}: {
+  redirectTo?: string;
+  text?: 'signin_with' | 'signup_with' | 'continue_with';
+}) {
+  const { data } = useQuery({
+    queryKey: ['auth-config'],
+    queryFn: () => api<ApiConfig>('/auth/config'),
+    staleTime: Infinity,
+  });
   const ref = useRef<HTMLDivElement>(null);
   const nav = useNavigate();
   const setUser = useAuth((s) => s.setUser);
@@ -39,26 +53,42 @@ export function GoogleButton({ redirectTo = '/', text = 'continue_with' }: { red
             try {
               const r = await api<{ user: User }>('/auth/google', { method: 'POST', body: { credential: resp.credential } });
               setUser(r.user);
+              toast.success('Signed in with Google.');
               nav(redirectTo, { replace: true });
             } catch (e) {
               toast.error((e as Error).message);
             }
           },
         });
-        window.google.accounts.id.renderButton(ref.current, { theme: 'filled_black', size: 'large', text, shape: 'pill', width: Math.min(360, ref.current.offsetWidth || 320) });
+        window.google.accounts.id.renderButton(ref.current, {
+          theme: 'outline',
+          size: 'large',
+          text,
+          shape: 'pill',
+          width: Math.min(360, ref.current.offsetWidth || 320),
+        });
       })
       .catch(() => setLoadError(true));
-    return () => { dead = true; };
+    return () => {
+      dead = true;
+    };
   }, [data, nav, redirectTo, setUser, text]);
 
-  if (!data) return <div className="skeleton h-11 w-full" aria-hidden />;
+  if (!data) return <div className="skeleton h-11 w-full" aria-hidden="true" />;
   if (!data.googleEnabled) {
     return (
-      <div className="rounded-xl border border-dashed border-line p-3 text-center text-xs text-muted" role="note">
-        <b className="text-ink">Google sign-in: setup required.</b> Add <code>GOOGLE_CLIENT_ID</code> to the server environment to enable it.
+      <div className="rounded-xl border border-dashed border-line bg-raised/50 px-4 py-3 text-center text-xs text-muted" role="note">
+        <span className="font-semibold text-ink">Google sign-in is not configured.</span> Use email and password, or add{' '}
+        <code className="rounded bg-surface px-1 py-0.5 text-[11px]">GOOGLE_CLIENT_ID</code> on the server to enable it.
       </div>
     );
   }
-  if (loadError) return <p className="text-center text-xs text-danger" role="alert">Google sign-in could not load. Check your connection or ad blocker.</p>;
+  if (loadError) {
+    return (
+      <p className="text-center text-xs text-danger" role="alert">
+        Google sign-in could not load. Check your connection or ad blocker.
+      </p>
+    );
+  }
   return <div ref={ref} className="flex min-h-[44px] justify-center" />;
 }

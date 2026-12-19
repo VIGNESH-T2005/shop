@@ -11,7 +11,11 @@ export function usePricedCart(opts: { couponCode?: string; shippingMethod?: 'sta
   const key = JSON.stringify(items);
   const q = useQuery({
     queryKey: ['priced-cart', key, opts.couponCode ?? '', opts.shippingMethod ?? 'standard'],
-    queryFn: () => api<PricedCart>('/cart/price', { method: 'POST', body: { items, couponCode: opts.couponCode || undefined, shippingMethod: opts.shippingMethod ?? 'standard' } }),
+    queryFn: () =>
+      api<PricedCart>('/cart/price', {
+        method: 'POST',
+        body: { items, couponCode: opts.couponCode || undefined, shippingMethod: opts.shippingMethod ?? 'standard' },
+      }),
     enabled: items.length > 0,
     placeholderData: keepPreviousData,
   });

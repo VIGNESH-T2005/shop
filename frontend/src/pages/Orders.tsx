@@ -1,75 +1,157 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
-import { ErrorState } from '../components/StateViews';
+import { useQuery } from '@tanstack/react-query';
+import clsx from 'clsx';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, PackageIcon } from '../components/Icons';
+import { ProductImage } from '../components/ProductImage';
+import { Seo } from '../components/Seo';
 import { Skeleton } from '../components/Skeleton';
-import { api } from '../lib/api';
-import { date, money, statusLabel } from '../lib/format';
-import { toast } from '../store/ui';
-import type { Order } from '../types';
+import { EmptyState, ErrorState } from '../components/StateViews';
+import { apiList } from '../lib/api';
+import { formatDate, formatINR, gatewayBadge, orderStatusTone, paymentMethodLabel, statusLabel } from '../lib/format';
+import type { Meta, Order } from '../types';
 
-const lines = (o: Order) => (
-  <ul className="divide-y divide-line">
-    {o.items.map((i) => (
-      <li key={i.sku + i.product} className="flex gap-4 py-4 text-sm">
-        {i.image && <img src={i.image} alt="" className="h-16 w-14 rounded-lg object-cover no-print" />}
-        <div className="flex-1"><p className="font-semibold">{i.title}</p><p className="text-muted">{i.variantLabel} × {i.qty} at {money(i.unitPrice)}</p></div>
-        <p className="font-semibold">{money(i.unitPrice * i.qty)}</p>
-      </li>
-    ))}
-  </ul>
-);
-const totals = (o: Order) => (
-  <dl className="ml-auto mt-4 w-full max-w-xs space-y-1.5 text-sm">
-    {[['Subtotal', money(o.subtotal)], ...(o.discount ? [[`Discount${o.couponCode ? ` (${o.couponCode})` : ''}`, `−${money(o.discount)}`]] : []), ['Shipping', o.shipping ? money(o.shipping) : 'Free'], ['Tax', money(o.tax)]].map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>)}
-    <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd>{money(o.total)}</dd></div>
-    {o.refundedCents > 0 && <div className="flex justify-between text-ok"><dt>Refunded</dt><dd>{money(o.refundedCents)}</dd></div>}
-  </dl>
-);
+const PAGE_SIZE = 8;
 
-export default function Orders({ mode }: { mode: 'detail' | 'invoice' }) {
-  const { id = '' } = useParams();
-  const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['order', id], queryFn: () => api<Order>(`/orders/${id}`) });
-  const cancel = useMutation({
-    mutationFn: () => api(`/orders/${id}/cancel`, { method: 'POST' }),
-    onSuccess: () => { toast.success('Order cancelled. Your refund is on its way.'); qc.invalidateQueries({ queryKey: ['order', id] }); qc.invalidateQueries({ queryKey: ['my-orders'] }); },
-    onError: (e) => toast.error((e as Error).message),
+export default function Orders() {
+  const [page, setPage] = useState(1);
+  const q = useQuery({
+    queryKey: ['orders', page],
+    queryFn: () => apiList<Order>(`/orders?page=${page}&limit=${PAGE_SIZE}`),
+    placeholderData: (prev) => prev,
   });
-  if (q.isLoading) return <div className="container-x max-w-3xl py-10"><Skeleton className="h-96" /></div>;
-  if (q.isError || !q.data) return <div className="container-x py-20"><ErrorState error={q.error} onRetry={() => q.refetch()} /></div>;
-  const o = q.data;
-  const a = o.shippingAddress;
-  const addr = <p className="text-sm text-muted">{a.fullName}<br />{a.line1}{a.line2 ? `, ${a.line2}` : ''}<br />{a.city}, {a.state} {a.postalCode}, {a.country}</p>;
+  const orders = q.data?.items ?? [];
+  const meta: Meta = q.data?.meta ?? { page, limit: PAGE_SIZE, total: 0, pages: 1 };
 
-  if (mode === 'invoice') {
-    return (
-      <div className="container-x max-w-3xl py-10">
-        <div className="no-print mb-6 flex justify-between"><Link to={`/orders/${id}`} className="btn-ghost">Back to order</Link><button className="btn-primary" onClick={() => window.print()}>Print or save as PDF</button></div>
-        <div className="print-sheet card p-8">
-          <div className="flex justify-between"><div><h1 className="text-3xl font-bold">Invoice</h1><p className="text-sm text-muted">{o.orderNumber}</p></div><div className="text-right text-sm"><p className="font-display text-xl font-bold">Shop-Zone</p><p className="text-muted">Issued {date(o.createdAt)}</p></div></div>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2"><div><h2 className="font-sans text-sm font-semibold">Billed to</h2><p className="text-sm text-muted">{o.email}</p></div><div><h2 className="font-sans text-sm font-semibold">Ship to</h2>{addr}</div></div>
-          <div className="mt-6">{lines(o)}</div>{totals(o)}
-          <p className="mt-8 text-xs text-muted">Payment status: {statusLabel[o.paymentStatus]}.</p>
+  return (
+    <>
+      <Seo title="My Orders | ShopZone" description="Track your ShopZone orders, view invoices and manage deliveries." />
+      <div className="border-b border-line bg-raised/70">
+        <div className="container-x py-7 sm:py-9">
+          <p className="eyebrow mb-1.5">Your purchases</p>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">My orders</h1>
+            {meta.total > 0 && (
+              <p className="text-sm text-muted">
+                {meta.total} order{meta.total === 1 ? '' : 's'} placed
+              </p>
+            )}
+          </div>
         </div>
       </div>
-    );
-  }
-  const cancellable = ['pending', 'processing'].includes(o.fulfillmentStatus);
-  return (
-    <div className="container-x max-w-3xl py-10">
-      <Link to="/account" className="text-sm text-muted hover:text-ink">← All orders</Link>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-3xl font-bold">{o.orderNumber}</h1><p className="text-sm text-muted">Placed {date(o.createdAt)}</p></div><div className="flex gap-2"><span className="chip">{statusLabel[o.fulfillmentStatus]}</span><span className="chip">{statusLabel[o.paymentStatus]}</span></div></div>
-      {o.trackingNumber && <div className="card mt-6 p-4 text-sm">Tracking: <b>{o.trackingNumber}</b>{o.trackingCarrier ? ` (${o.trackingCarrier})` : ''}</div>}
-      <section className="card mt-6 p-5" aria-label="Items">{lines(o)}{totals(o)}</section>
-      <div className="mt-6 grid gap-6 sm:grid-cols-2">
-        <section className="card p-5"><h2 className="font-sans text-sm font-semibold">Shipping to</h2><div className="mt-2">{addr}</div></section>
-        <section className="card p-5"><h2 className="font-sans text-sm font-semibold">Timeline</h2>
-          <ol className="mt-2 space-y-2 text-sm">{[...o.timeline].reverse().map((t, i) => <li key={i}><b>{statusLabel[t.status] ?? t.status}</b> <span className="text-muted">{date(t.at)}{t.note ? `: ${t.note}` : ''}</span></li>)}</ol></section>
+
+      <div className="container-x py-8">
+        {q.isError ? (
+          <ErrorState title="Could not load your orders" message={(q.error as Error).message} onRetry={() => void q.refetch()} />
+        ) : q.isLoading ? (
+          <div className="space-y-4">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-2xl border border-line bg-surface p-5">
+                <div className="flex flex-wrap justify-between gap-3">
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-36" />
+                    <Skeleton className="h-3 w-48" />
+                  </div>
+                  <Skeleton className="h-6 w-24 rounded-full" />
+                </div>
+                <div className="mt-4 flex gap-2">
+                  <Skeleton className="h-16 w-14 rounded-xl" />
+                  <Skeleton className="h-16 w-14 rounded-xl" />
+                  <Skeleton className="h-16 w-14 rounded-xl" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : orders.length === 0 ? (
+          <EmptyState
+            icon={<PackageIcon className="h-8 w-8" />}
+            title="No orders yet"
+            message="When you place an order, it will appear here with live status updates, tracking details and GST invoices."
+            action={
+              <Link to="/shop" className="btn-primary">
+                Start shopping
+              </Link>
+            }
+          />
+        ) : (
+          <>
+            <ul className={clsx('space-y-4', q.isFetching && 'opacity-70 transition-opacity')}>
+              {orders.map((o) => {
+                const images = o.items.slice(0, 4);
+                const extra = o.items.length - images.length;
+                return (
+                  <li key={o._id} className="overflow-hidden rounded-2xl border border-line bg-surface transition-shadow hover:shadow-card">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-raised/40 px-4 py-3.5 sm:px-5">
+                      <div>
+                        <p className="font-display text-base font-bold text-ink">Order {o.orderNumber}</p>
+                        <p className="mt-0.5 text-xs text-muted">
+                          Placed on {formatDate(o.createdAt)} · {o.items.reduce((n, i) => n + i.qty, 0)} item{o.items.reduce((n, i) => n + i.qty, 0) === 1 ? '' : 's'} ·{' '}
+                          {paymentMethodLabel(o)}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={clsx('badge', orderStatusTone[o.fulfillmentStatus] ?? 'bg-ink/[0.06] text-ink/70')}>
+                          {statusLabel[o.fulfillmentStatus] ?? o.fulfillmentStatus}
+                        </span>
+                        <span className={clsx('badge', orderStatusTone[o.paymentStatus] ?? 'bg-ink/[0.06] text-ink/70')}>
+                          {statusLabel[o.paymentStatus] ?? o.paymentStatus}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        {images.map((i) => (
+                          <span key={`${i.sku}`} className="relative block h-[68px] w-[56px] shrink-0 overflow-hidden rounded-xl border border-line bg-raised">
+                            <ProductImage src={i.image} alt={i.title} className="h-full w-full object-cover" />
+                            <span className="absolute bottom-0 right-0 rounded-tl-lg bg-ink/75 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                              ×{i.qty}
+                            </span>
+                          </span>
+                        ))}
+                        {extra > 0 && (
+                          <span className="flex h-[68px] w-[56px] shrink-0 items-center justify-center rounded-xl border border-dashed border-line bg-raised/50 text-xs font-semibold text-muted">
+                            +{extra}
+                          </span>
+                        )}
+                        <div className="ml-2 hidden min-w-0 md:block">
+                          <p className="truncate text-sm font-medium text-ink">{o.items[0]?.title}</p>
+                          {o.items.length > 1 && <p className="text-xs text-muted">and {o.items.length - 1} more</p>}
+                          <p className="mt-1 text-xs text-muted">{gatewayBadge(o)}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-4 sm:justify-end">
+                        <div className="text-left sm:text-right">
+                          <p className="text-[11px] uppercase tracking-wider text-muted">Order total</p>
+                          <p className="font-display text-lg font-bold tabular-nums text-ink">{formatINR(o.total)}</p>
+                        </div>
+                        <Link to={`/orders/${o._id}`} className="btn-outline btn-sm shrink-0">
+                          View details <ArrowRightIcon className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {meta.pages > 1 && (
+              <nav className="mt-8 flex items-center justify-center gap-3" aria-label="Orders pagination">
+                <button type="button" className="btn-outline btn-sm" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+                  <ChevronLeftIcon className="h-4 w-4" /> Previous
+                </button>
+                <span className="text-xs text-muted">
+                  Page {meta.page} of {meta.pages}
+                </span>
+                <button type="button" className="btn-outline btn-sm" disabled={page >= meta.pages} onClick={() => setPage((p) => Math.min(meta.pages, p + 1))}>
+                  Next <ChevronRightIcon className="h-4 w-4" />
+                </button>
+              </nav>
+            )}
+          </>
+        )}
       </div>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link to={`/orders/${id}/invoice`} className="btn-ghost">View invoice</Link>
-        {cancellable && <button className="btn-danger" disabled={cancel.isPending} onClick={() => window.confirm('Cancel this order? Paid orders are refunded in full.') && cancel.mutate()}>{cancel.isPending ? 'Cancelling…' : 'Cancel order'}</button>}
-      </div>
-    </div>
+    </>
   );
 }

@@ -1,20 +1,45 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import clsx from 'clsx';
+import { AlertIcon, CheckIcon, CloseIcon, InfoIcon } from './Icons';
 import { useUI } from '../store/ui';
 
-const tone = { success: 'border-ok/50', error: 'border-danger/60', info: 'border-line' };
 export function Toasts() {
-  const { toasts, dismiss } = useUI();
+  const toasts = useUI((s) => s.toasts);
+  const dismiss = useUI((s) => s.dismiss);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[100] flex flex-col items-center gap-2 px-4" aria-live="polite">
-      <AnimatePresence>
-        {toasts.map((t) => (
-          <motion.div key={t.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} role={t.kind === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto flex max-w-sm items-start gap-3 rounded-xl border bg-raised px-4 py-3 text-sm shadow-xl ${tone[t.kind]}`}>
-            <span>{t.message}</span>
-            <button onClick={() => dismiss(t.id)} aria-label="Dismiss" className="text-muted hover:text-ink">✕</button>
-          </motion.div>
-        ))}
-      </AnimatePresence>
+    <div className="no-print pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-6 sm:items-end" aria-live="polite" aria-atomic="false">
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          role={t.kind === 'error' ? 'alert' : 'status'}
+          className={clsx(
+            'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border bg-surface px-4 py-3 text-sm shadow-lift animate-fade-up',
+            t.kind === 'error' && 'border-danger/30',
+            t.kind === 'success' && 'border-ok/30',
+            t.kind === 'info' && 'border-line',
+          )}
+        >
+          <span
+            className={clsx(
+              'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
+              t.kind === 'success' && 'bg-ok/10 text-ok',
+              t.kind === 'error' && 'bg-danger/10 text-danger',
+              t.kind === 'info' && 'bg-maroon/10 text-maroon',
+            )}
+            aria-hidden="true"
+          >
+            {t.kind === 'success' ? <CheckIcon className="h-3.5 w-3.5" /> : t.kind === 'error' ? <AlertIcon className="h-3.5 w-3.5" /> : <InfoIcon className="h-3.5 w-3.5" />}
+          </span>
+          <p className="flex-1 pt-0.5 text-ink">{t.message}</p>
+          <button
+            type="button"
+            onClick={() => dismiss(t.id)}
+            className="-mr-1 rounded-full p-1 text-muted transition-colors hover:bg-ink/5 hover:text-ink"
+            aria-label="Dismiss notification"
+          >
+            <CloseIcon className="h-4 w-4" />
+          </button>
+        </div>
+      ))}
     </div>
   );
 }
