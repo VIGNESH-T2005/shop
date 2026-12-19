@@ -170,13 +170,13 @@ export default function Shop() {
       <section className="border-b border-line bg-raised/70">
         <div className="container-x py-6 sm:py-8">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted">
-            <Link to="/" className="hover:text-maroon">
+            <Link to="/" className="hover:text-royal">
               Home
             </Link>
             <ChevronRightIcon className="h-3.5 w-3.5" />
             {currentCategory || filters.category ? (
               <>
-                <Link to="/shop" className="hover:text-maroon">
+                <Link to="/shop" className="hover:text-royal">
                   Shop
                 </Link>
                 <ChevronRightIcon className="h-3.5 w-3.5" />
@@ -199,7 +199,7 @@ export default function Shop() {
                     'Fashion, electronics, beauty, home, footwear, accessories and more — all in one place, all prices inclusive of GST.'}
               </p>
               {isSearch && (
-                <button type="button" onClick={() => update({ q: undefined, sort: undefined })} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-maroon hover:underline">
+                <button type="button" onClick={() => update({ q: undefined, sort: undefined })} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-royal hover:underline">
                   <CloseIcon className="h-3.5 w-3.5" /> Clear search
                 </button>
               )}
@@ -236,7 +236,7 @@ export default function Shop() {
                 <button type="button" onClick={() => setDrawerOpen(true)} className="btn-outline btn-sm lg:hidden">
                   <SlidersIcon className="h-4 w-4" /> Filters
                   {activeCount > 0 && (
-                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-maroon px-1.5 text-[10px] font-bold text-white">{activeCount}</span>
+                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-royal px-1.5 text-[10px] font-bold text-white">{activeCount}</span>
                   )}
                 </button>
                 <p className="text-sm text-muted" aria-live="polite">
@@ -289,7 +289,7 @@ export default function Shop() {
                 {filters.rating && <FilterChip label={`${filters.rating}★ & above`} onRemove={() => update({ rating: undefined })} />}
                 {filters.discount && <FilterChip label={`${filters.discount}% off or more`} onRemove={() => update({ discount: undefined })} />}
                 {filters.inStock && <FilterChip label="In stock only" onRemove={() => update({ inStock: undefined })} />}
-                <button type="button" onClick={clearAll} className="text-xs font-semibold text-maroon underline-offset-4 hover:underline">
+                <button type="button" onClick={clearAll} className="text-xs font-semibold text-royal underline-offset-4 hover:underline">
                   Clear all
                 </button>
               </div>
@@ -379,9 +379,9 @@ export default function Shop() {
 
 function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-maroon/20 bg-maroon/[0.05] py-1 pl-3 pr-1.5 text-xs font-medium capitalize text-maroon">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-royal/20 bg-royal/[0.05] py-1 pl-3 pr-1.5 text-xs font-medium capitalize text-royal">
       {label}
-      <button type="button" onClick={onRemove} aria-label={`Remove filter ${label}`} className="flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-maroon/10">
+      <button type="button" onClick={onRemove} aria-label={`Remove filter ${label}`} className="flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-royal/10">
         <CloseIcon className="h-3 w-3" />
       </button>
     </span>
@@ -443,10 +443,10 @@ function FilterPanel({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
-          <SlidersIcon className="h-4 w-4 text-maroon" /> Filters
+          <SlidersIcon className="h-4 w-4 text-royal" /> Filters
         </h2>
         {activeCount > 0 && (
-          <button type="button" onClick={onClear} className="text-xs font-semibold text-maroon hover:underline">
+          <button type="button" onClick={onClear} className="text-xs font-semibold text-royal hover:underline">
             Clear all
           </button>
         )}
@@ -513,7 +513,7 @@ function FilterPanel({
                   type="checkbox"
                   checked={filters.brands.includes(b.name)}
                   onChange={() => toggleBrand(b.name)}
-                  className="h-4 w-4 shrink-0 rounded border-line accent-[#7B1835]"
+                  className="h-4 w-4 shrink-0 rounded border-line accent-[#253268]"
                 />
                 <span className="min-w-0 flex-1 truncate text-ink">{b.name}</span>
                 <span className="text-[11px] text-muted">{b.count}</span>
@@ -607,7 +607,7 @@ function FilterPanel({
             type="checkbox"
             checked={filters.inStock}
             onChange={(e) => onChange({ inStock: e.target.checked ? 'true' : undefined })}
-            className="h-4 w-4 rounded border-line accent-[#7B1835]"
+            className="h-4 w-4 rounded border-line accent-[#253268]"
           />
           In stock only
         </label>
@@ -642,7 +642,7 @@ function Pagination({ page, pages, onChange }: { page: number; pages: number; on
         type="button"
         onClick={() => onChange(page - 1)}
         disabled={page <= 1}
-        className="flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-maroon/40 hover:text-maroon disabled:pointer-events-none disabled:opacity-40"
+        className="flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-royal/40 hover:text-royal disabled:pointer-events-none disabled:opacity-40"
       >
         <ChevronLeftIcon className="h-4 w-4" /> Prev
       </button>
@@ -665,7 +665,7 @@ function Pagination({ page, pages, onChange }: { page: number; pages: number; on
         type="button"
         onClick={() => onChange(page + 1)}
         disabled={page >= pages}
-        className="flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-maroon/40 hover:text-maroon disabled:pointer-events-none disabled:opacity-40"
+        className="flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-royal/40 hover:text-royal disabled:pointer-events-none disabled:opacity-40"
       >
         Next <ChevronRightIcon className="h-4 w-4" />
       </button>
@@ -681,7 +681,7 @@ function PageBtn({ n, active, onClick }: { n: number; active: boolean; onClick: 
       onClick={() => onClick(n)}
       className={clsx(
         'flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition-colors',
-        active ? 'bg-maroon text-white' : 'border border-line bg-surface text-ink hover:border-maroon/40 hover:text-maroon',
+        active ? 'bg-royal text-white' : 'border border-line bg-surface text-ink hover:border-royal/40 hover:text-royal',
       )}
     >
       {n}

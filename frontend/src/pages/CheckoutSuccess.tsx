@@ -105,7 +105,7 @@ export default function CheckoutSuccess() {
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <span
               className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${
-                paid ? 'bg-ok/12 text-ok' : failed ? 'bg-danger/10 text-danger' : 'bg-saffron/12 text-saffron'
+                paid ? 'bg-ok/12 text-ok' : failed ? 'bg-danger/10 text-danger' : 'bg-copper/12 text-copper'
               }`}
               aria-hidden="true"
             >
@@ -124,7 +124,7 @@ export default function CheckoutSuccess() {
           </div>
 
           {!paid && !failed && (
-            <div className="mt-5 flex items-start gap-3 rounded-2xl border border-saffron/25 bg-saffron/[0.06] p-4 text-sm text-[#8f3d14]">
+            <div className="mt-5 flex items-start gap-3 rounded-2xl border border-copper/25 bg-copper/[0.06] p-4 text-sm text-[#7f3413]">
               <ClockIcon className="mt-0.5 h-5 w-5 shrink-0" />
               <p>
                 Stripe has sent you back to ShopZone and we&apos;re waiting for the payment confirmation from Stripe&apos;s webhook. This usually takes a few
@@ -192,7 +192,7 @@ export default function CheckoutSuccess() {
             </div>
             {!user && (
               <p className="rounded-2xl border border-dashed border-line bg-surface px-4 py-3 text-center text-[11px] leading-relaxed text-muted">
-                <ShieldIcon className="mx-auto mb-1 h-4 w-4 text-maroon" />
+                <ShieldIcon className="mx-auto mb-1 h-4 w-4 text-royal" />
                 You checked out as a guest. Keep your order number for support queries.
               </p>
             )}

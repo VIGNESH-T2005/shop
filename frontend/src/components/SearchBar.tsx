@@ -129,7 +129,7 @@ export function SearchBar({ className, autoFocus = false, onSubmitted }: { class
           <button
             type="submit"
             aria-label="Search"
-            className="flex h-8 items-center gap-1 rounded-full bg-maroon px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#61122a]"
+            className="flex h-8 items-center gap-1 rounded-full bg-royal px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#1b2552]"
           >
             <SearchIcon className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Search</span>
@@ -142,7 +142,7 @@ export function SearchBar({ className, autoFocus = false, onSubmitted }: { class
           <ul id={listId} role="listbox" aria-label="Product suggestions" className="max-h-[70vh] overflow-y-auto p-2">
             {isFetching && suggestions.length === 0 ? (
               <li className="flex items-center gap-2 px-3 py-4 text-sm text-muted">
-                <Spinner className="h-4 w-4 text-maroon" /> Searching the catalogue…
+                <Spinner className="h-4 w-4 text-royal" /> Searching the catalogue…
               </li>
             ) : suggestions.length === 0 ? (
               <li className="px-3 py-4 text-sm text-muted">
@@ -187,7 +187,7 @@ export function SearchBar({ className, autoFocus = false, onSubmitted }: { class
                 e.preventDefault();
                 submit();
               }}
-              className="flex w-full items-center justify-between border-t border-line bg-raised/50 px-4 py-2.5 text-xs font-semibold text-maroon transition-colors hover:bg-raised"
+              className="flex w-full items-center justify-between border-t border-line bg-raised/50 px-4 py-2.5 text-xs font-semibold text-royal transition-colors hover:bg-raised"
             >
               <span>See all results for “{term}”</span>
               <ArrowRightIcon className="h-4 w-4" />

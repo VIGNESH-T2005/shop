@@ -157,8 +157,8 @@ function CategoryDrawer({ open, initial, onClose }: { open: boolean; initial: Fo
           )}
         </div>
 
-        <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink has-[:checked]:border-maroon/40 has-[:checked]:bg-maroon/[0.03]">
-          <input type="checkbox" className="h-4 w-4 rounded border-line accent-[#7B1835]" checked={f.isActive} onChange={(e) => setF((p) => ({ ...p, isActive: e.target.checked }))} />
+        <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink has-[:checked]:border-royal/40 has-[:checked]:bg-royal/[0.03]">
+          <input type="checkbox" className="h-4 w-4 rounded border-line accent-[#253268]" checked={f.isActive} onChange={(e) => setF((p) => ({ ...p, isActive: e.target.checked }))} />
           Show this category in the store
         </label>
 
@@ -264,7 +264,7 @@ export default function AdminCategories() {
                   <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-maroon/10 hover:text-maroon"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-royal/10 hover:text-royal"
                       onClick={() => {
                         setEditing({
                           id: c._id,

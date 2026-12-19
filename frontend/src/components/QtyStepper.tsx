@@ -17,7 +17,7 @@ export function QtyStepper({
   size?: 'sm' | 'md';
 }) {
   const btn = clsx(
-    'flex items-center justify-center text-ink transition-colors hover:text-maroon disabled:cursor-not-allowed disabled:opacity-35',
+    'flex items-center justify-center text-ink transition-colors hover:text-royal disabled:cursor-not-allowed disabled:opacity-35',
     size === 'sm' ? 'h-8 w-8' : 'h-10 w-10',
   );
   return (

@@ -93,11 +93,11 @@ export function Navbar() {
               <Link
                 to="/wishlist"
                 aria-label={`Wishlist, ${wishCount} item${wishCount === 1 ? '' : 's'}`}
-                className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/5 hover:text-maroon"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/5 hover:text-royal"
               >
                 <HeartIcon className="h-[21px] w-[21px]" />
                 {wishCount > 0 && (
-                  <span className="absolute right-0.5 top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-maroon px-1 text-[10px] font-bold leading-none text-white">
+                  <span className="absolute right-0.5 top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-royal px-1 text-[10px] font-bold leading-none text-white">
                     {wishCount > 99 ? '99+' : wishCount}
                   </span>
                 )}
@@ -106,11 +106,11 @@ export function Navbar() {
               <Link
                 to="/cart"
                 aria-label={`Shopping cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
-                className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/5 hover:text-maroon"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/5 hover:text-royal"
               >
                 <BagIcon className="h-[21px] w-[21px]" />
                 {cartCount > 0 && (
-                  <span className="absolute right-0 top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-saffron px-1 text-[10px] font-bold leading-none text-white">
+                  <span className="absolute right-0 top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-copper px-1 text-[10px] font-bold leading-none text-white">
                     {cartCount > 99 ? '99+' : cartCount}
                   </span>
                 )}
@@ -125,7 +125,7 @@ export function Navbar() {
                     aria-expanded={menuOpen}
                     className="flex h-10 items-center gap-2 rounded-full pl-1 pr-1.5 text-ink transition-colors hover:bg-ink/5 sm:pr-2.5"
                   >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-maroon/10 font-display text-sm font-bold text-maroon" aria-hidden="true">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-royal/10 font-display text-sm font-bold text-royal" aria-hidden="true">
                       {initial}
                     </span>
                     <span className="hidden max-w-[88px] truncate text-sm font-medium xl:block">{user.name.split(' ')[0]}</span>
@@ -166,7 +166,7 @@ export function Navbar() {
                   <Link
                     to="/login"
                     aria-label="Sign in"
-                    className="ml-1 flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/5 hover:text-maroon sm:hidden"
+                    className="ml-1 flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/5 hover:text-royal sm:hidden"
                   >
                     <UserIcon className="h-[21px] w-[21px]" />
                   </Link>
@@ -183,23 +183,23 @@ export function Navbar() {
           </div>
 
           <nav aria-label="Shop categories" className="hidden h-11 items-center gap-1 border-t border-line/70 lg:flex">
-            <Link to="/shop" className="mr-1 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-ink transition-colors hover:bg-maroon/[0.06] hover:text-maroon">
+            <Link to="/shop" className="mr-1 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-ink transition-colors hover:bg-royal/[0.06] hover:text-royal">
               Shop All
             </Link>
             {cats.map((c) => (
               <Link
                 key={c.slug}
                 to={`/category/${c.slug}`}
-                className="whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-ink/80 transition-colors hover:bg-maroon/[0.06] hover:text-maroon"
+                className="whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-ink/80 transition-colors hover:bg-royal/[0.06] hover:text-royal"
               >
                 {c.name}
               </Link>
             ))}
             <div className="ml-auto flex items-center gap-4 text-xs font-medium text-muted">
-              <Link to="/shop?sort=discount" className="flex items-center gap-1.5 text-saffron transition-colors hover:text-maroon">
+              <Link to="/shop?sort=discount" className="flex items-center gap-1.5 text-copper transition-colors hover:text-royal">
                 <TruckIcon className="h-4 w-4" /> Today&apos;s Deals
               </Link>
-              <Link to="/orders" className="flex items-center gap-1.5 transition-colors hover:text-maroon">
+              <Link to="/orders" className="flex items-center gap-1.5 transition-colors hover:text-royal">
                 <ReturnIcon className="h-4 w-4" /> Track Order
               </Link>
             </div>
@@ -264,7 +264,7 @@ function MobileDrawer({ open, onClose, categories }: { open: boolean; onClose: (
         <div className="flex-1 overflow-y-auto px-4 py-4">
           {user ? (
             <div className="mb-4 flex items-center gap-3 rounded-2xl border border-line bg-raised/60 p-3.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-maroon/10 font-display text-base font-bold text-maroon" aria-hidden="true">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-royal/10 font-display text-base font-bold text-royal" aria-hidden="true">
                 {user.name.trim().charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0">
@@ -377,7 +377,7 @@ function DrawerLink({
   children: React.ReactNode;
 }) {
   return (
-    <Link to={to} onClick={onClose} className="flex items-center gap-2.5 px-2 py-2.5 text-sm font-medium text-ink transition-colors hover:text-maroon">
+    <Link to={to} onClick={onClose} className="flex items-center gap-2.5 px-2 py-2.5 text-sm font-medium text-ink transition-colors hover:text-royal">
       {icon && <span className="text-muted">{icon}</span>}
       {children}
     </Link>

@@ -16,8 +16,8 @@ import { useWishlist } from '../store/wishlist';
 
 const DEMO_COUPONS = [
   { code: 'WELCOME10', hint: '10% off, up to ₹300' },
-  { code: 'FIRST100', hint: '₹100 off orders over ₹499' },
-  { code: 'SAVE500', hint: '₹500 off orders over ₹2,999' },
+  { code: 'FIRST100', hint: '₹100 off orders of ₹499+' },
+  { code: 'SAVE500', hint: '₹500 off orders of ₹2,999+' },
   { code: 'FESTIVE15', hint: '15% off, up to ₹1,500' },
 ];
 
@@ -94,7 +94,7 @@ export default function Cart() {
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_390px]">
             <div className="min-w-0">
               {priced && !hasBlockingIssues && priced.freeShippingGap > 0 && (
-                <div className="mb-4 flex items-center gap-3 rounded-2xl border border-saffron/25 bg-saffron/[0.07] px-4 py-3 text-sm text-[#8f3d14]">
+                <div className="mb-4 flex items-center gap-3 rounded-2xl border border-copper/25 bg-copper/[0.07] px-4 py-3 text-sm text-[#7f3413]">
                   <TruckIcon className="h-5 w-5 shrink-0" />
                   <p>
                     Add <span className="font-semibold">{formatINR(priced.freeShippingGap)}</span> more to get{' '}
@@ -146,7 +146,7 @@ export default function Cart() {
                             </Link>
                             <div className="min-w-0">
                               <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">{l.brand}</p>
-                              <Link to={`/product/${l.slug}`} className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-ink hover:text-maroon">
+                              <Link to={`/product/${l.slug}`} className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-ink hover:text-royal">
                                 {l.title}
                               </Link>
                               {l.variantLabel && <p className="mt-1 text-xs text-muted">Option: {l.variantLabel}</p>}
@@ -165,7 +165,7 @@ export default function Cart() {
                                 <button
                                   type="button"
                                   onClick={() => void moveToWishlist(l.productId, l.sku)}
-                                  className="font-medium text-muted transition-colors hover:text-maroon"
+                                  className="font-medium text-muted transition-colors hover:text-royal"
                                 >
                                   Move to wishlist
                                 </button>
@@ -181,7 +181,7 @@ export default function Cart() {
                               label={`Quantity for ${l.title}`}
                               onChange={(v) => useCart.getState().setQty(l.productId, l.sku, v)}
                             />
-                            {l.stock <= 5 && <span className="text-[11px] font-medium text-saffron sm:hidden">Only {l.stock} left</span>}
+                            {l.stock <= 5 && <span className="text-[11px] font-medium text-copper sm:hidden">Only {l.stock} left</span>}
                           </div>
                           <div className="text-right">
                             <p className="font-display text-base font-bold tabular-nums text-ink sm:text-[15px]">{formatINR(l.lineTotal)}</p>
@@ -199,22 +199,22 @@ export default function Cart() {
                   )}
                   {pricedQuery.isFetching && priced && (
                     <div className="flex items-center gap-2 border-t border-line bg-raised/40 px-5 py-2 text-xs text-muted" role="status">
-                      <Spinner className="h-3.5 w-3.5 text-maroon" /> Updating prices…
+                      <Spinner className="h-3.5 w-3.5 text-royal" /> Updating prices…
                     </div>
                   )}
                 </div>
               )}
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <Link to="/shop" className="btn-ghost btn-sm text-maroon">
+                <Link to="/shop" className="btn-ghost btn-sm text-royal">
                   ← Continue shopping
                 </Link>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-muted">
                   <span className="inline-flex items-center gap-1.5">
-                    <ReturnIcon className="h-4 w-4 text-maroon" /> Easy returns
+                    <ReturnIcon className="h-4 w-4 text-royal" /> Easy returns
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <LockIcon className="h-4 w-4 text-maroon" /> Secure checkout
+                    <LockIcon className="h-4 w-4 text-royal" /> Secure checkout
                   </span>
                 </div>
               </div>
@@ -264,7 +264,7 @@ export default function Cart() {
                   {/* Coupon */}
                   <div className="rounded-2xl border border-line bg-surface p-5">
                     <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
-                      <TagIcon className="h-4 w-4 text-saffron" /> Coupons
+                      <TagIcon className="h-4 w-4 text-copper" /> Coupons
                     </h2>
                     {priced.coupon ? (
                       <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-ok/25 bg-ok/[0.06] px-3.5 py-2.5">
@@ -303,7 +303,7 @@ export default function Cart() {
                     {!priced.coupon && (
                       <div className="mt-3.5 border-t border-line/70 pt-3">
                         <p className="text-[11px] font-medium uppercase tracking-wider text-muted">Demo coupons</p>
-                        <div className="mt-2 flex flex-wrap gap-1.5">
+                        <div className="mt-2 grid gap-2">
                           {DEMO_COUPONS.map((c) => (
                             <button
                               key={c.code}
@@ -313,9 +313,15 @@ export default function Cart() {
                                 setCouponInput(c.code);
                                 setAppliedCoupon(c.code);
                               }}
-                              className="rounded-full border border-dashed border-maroon/30 px-2.5 py-1 text-[11px] font-semibold text-maroon transition-colors hover:bg-maroon/[0.06]"
+                              className="group flex items-center justify-between gap-3 rounded-xl border border-dashed border-royal/25 bg-royal/[0.02] px-3 py-2 text-left transition-colors hover:border-royal/50 hover:bg-royal/[0.05]"
                             >
-                              {c.code}
+                              <span className="min-w-0">
+                                <span className="block font-mono text-[12px] font-bold tracking-[0.05em] text-royal">{c.code}</span>
+                                <span className="mt-0.5 block truncate text-[11px] text-muted">{c.hint}</span>
+                              </span>
+                              <span className="shrink-0 rounded-lg bg-surface px-2 py-1 text-[10px] font-semibold text-royal shadow-sm ring-1 ring-line transition-colors group-hover:bg-royal group-hover:text-white group-hover:ring-royal">
+                                Apply
+                              </span>
                             </button>
                           ))}
                         </div>

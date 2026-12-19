@@ -268,17 +268,17 @@ export default function ProductPage() {
       <div className="container-x py-5 sm:py-8">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-          <Link to="/" className="hover:text-maroon">
+          <Link to="/" className="hover:text-royal">
             Home
           </Link>
           <ChevronRightIcon className="h-3.5 w-3.5" />
-          <Link to="/shop" className="hover:text-maroon">
+          <Link to="/shop" className="hover:text-royal">
             Shop
           </Link>
           {category && (
             <>
               <ChevronRightIcon className="h-3.5 w-3.5" />
-              <Link to={`/category/${category.slug}`} className="hover:text-maroon">
+              <Link to={`/category/${category.slug}`} className="hover:text-royal">
                 {category.name}
               </Link>
             </>
@@ -301,7 +301,7 @@ export default function ProductPage() {
                   className="aspect-[4/5] h-full w-full object-cover"
                 />
                 {pct >= 5 && (
-                  <span className="badge absolute left-4 top-4 bg-maroon px-3 py-1 text-xs text-white shadow-sm">{pct}% off</span>
+                  <span className="badge absolute left-4 top-4 bg-royal px-3 py-1 text-xs text-white shadow-sm">{pct}% off</span>
                 )}
                 {product.totalStock <= 0 && (
                   <span className="badge absolute right-4 top-4 bg-ink/85 px-3 py-1 text-xs text-white">Out of stock</span>
@@ -312,7 +312,7 @@ export default function ProductPage() {
                       type="button"
                       aria-label="Previous image"
                       onClick={() => setImgIndex((i) => (i - 1 + images.length) % images.length)}
-                      className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-surface/95 text-ink shadow-card transition-colors hover:bg-surface hover:text-maroon"
+                      className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-surface/95 text-ink shadow-card transition-colors hover:bg-surface hover:text-royal"
                     >
                       <ChevronLeftIcon className="h-5 w-5" />
                     </button>
@@ -320,7 +320,7 @@ export default function ProductPage() {
                       type="button"
                       aria-label="Next image"
                       onClick={() => setImgIndex((i) => (i + 1) % images.length)}
-                      className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-surface/95 text-ink shadow-card transition-colors hover:bg-surface hover:text-maroon"
+                      className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-surface/95 text-ink shadow-card transition-colors hover:bg-surface hover:text-royal"
                     >
                       <ChevronRightIcon className="h-5 w-5" />
                     </button>
@@ -343,7 +343,7 @@ export default function ProductPage() {
                       onClick={() => setImgIndex(i)}
                       className={clsx(
                         'h-[74px] w-[62px] shrink-0 overflow-hidden rounded-xl border-2 bg-raised transition-all sm:h-[86px] sm:w-[72px]',
-                        i === imgIndex ? 'border-maroon shadow-sm' : 'border-transparent opacity-75 hover:opacity-100',
+                        i === imgIndex ? 'border-royal shadow-sm' : 'border-transparent opacity-75 hover:opacity-100',
                       )}
                     >
                       <ProductImage src={img} alt="" className="h-full w-full object-cover" />
@@ -358,7 +358,7 @@ export default function ProductPage() {
           <section className="min-w-0">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-saffron">{product.brand}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-copper">{product.brand}</p>
                 <h1 className="mt-1.5 font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[32px]">{product.title}</h1>
               </div>
               <button
@@ -368,7 +368,7 @@ export default function ProductPage() {
                 onClick={() => void toggleWishlist(product._id)}
                 className={clsx(
                   'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors',
-                  wished ? 'border-maroon/30 bg-maroon/[0.06] text-maroon' : 'border-line bg-surface text-ink/60 hover:border-maroon/40 hover:text-maroon',
+                  wished ? 'border-royal/30 bg-royal/[0.06] text-royal' : 'border-line bg-surface text-ink/60 hover:border-royal/40 hover:text-royal',
                 )}
               >
                 <HeartIcon className="h-5 w-5" fill={wished ? 'currentColor' : 'none'} />
@@ -392,7 +392,7 @@ export default function ProductPage() {
                 <span className="text-xs text-muted">{product.soldCount}+ bought recently</span>
               )}
               {subLabel && (
-                <Link to={`/category/${categorySlug}?subcategory=${product.subcategory}`} className="text-xs font-medium capitalize text-maroon hover:underline">
+                <Link to={`/category/${categorySlug}?subcategory=${product.subcategory}`} className="text-xs font-medium capitalize text-royal hover:underline">
                   {subLabel}
                 </Link>
               )}
@@ -439,7 +439,7 @@ export default function ProductPage() {
               </div>
               {variant && variant.stock > 0 ? (
                 variant.stock <= 5 ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-saffron/10 px-3 py-1 text-xs font-semibold text-[#a84817]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-copper/10 px-3 py-1 text-xs font-semibold text-[#8e3e1c]">
                     <AlertIcon className="h-3.5 w-3.5" /> Only {variant.stock} left in stock
                   </span>
                 ) : (
@@ -471,7 +471,7 @@ export default function ProductPage() {
             {/* Delivery / PIN check */}
             <div className="mt-6 rounded-2xl border border-line bg-raised/50 p-4 sm:p-5">
               <h2 className="flex items-center gap-2 font-display text-[15px] font-bold text-ink">
-                <MapPinIcon className="h-4 w-4 text-saffron" /> Check delivery
+                <MapPinIcon className="h-4 w-4 text-copper" /> Check delivery
               </h2>
               <form onSubmit={checkPin} className="mt-3 flex flex-col gap-2.5 sm:flex-row" noValidate>
                 <label htmlFor="pincode-check" className="sr-only">
@@ -546,20 +546,20 @@ export default function ProductPage() {
 
               <ul className="mt-4 grid gap-3 text-xs text-muted sm:grid-cols-3">
                 <li className="flex items-start gap-2">
-                  <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-maroon" />
+                  <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-royal" />
                   <span>
                     <span className="block font-semibold text-ink">Free standard delivery</span> on orders of ₹999+
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <ReturnIcon className="mt-0.5 h-4 w-4 shrink-0 text-maroon" />
+                  <ReturnIcon className="mt-0.5 h-4 w-4 shrink-0 text-royal" />
                   <span>
                     <span className="block font-semibold text-ink">{returnDays > 0 ? `${returnDays}-day returns` : 'No returns'}</span>
                     {returnDays > 0 ? 'on eligible items' : 'final sale item'}
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-maroon" />
+                  <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-royal" />
                   <span>
                     <span className="block font-semibold text-ink">Secure payments</span> UPI, cards &amp; COD
                   </span>
@@ -594,7 +594,7 @@ export default function ProductPage() {
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-medium text-muted">Tags:</span>
                 {product.tags.slice(0, 10).map((t) => (
-                  <Link key={t} to={`/search?q=${encodeURIComponent(t)}`} className="chip hover:border-maroon/40 hover:text-maroon">
+                  <Link key={t} to={`/search?q=${encodeURIComponent(t)}`} className="chip hover:border-royal/40 hover:text-royal">
                     {t}
                   </Link>
                 ))}
@@ -708,7 +708,7 @@ export default function ProductPage() {
                       <li key={r._id} className="rounded-2xl border border-line bg-surface p-5">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5">
-                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-maroon/10 font-display text-sm font-bold text-maroon" aria-hidden="true">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-royal/10 font-display text-sm font-bold text-royal" aria-hidden="true">
                               {r.userName?.trim().charAt(0).toUpperCase() || 'S'}
                             </span>
                             <div>

@@ -95,7 +95,7 @@ function FulfilmentPanel({ order }: { order: Order }) {
   return (
     <section className="rounded-2xl border border-line bg-surface p-5" aria-labelledby="fulfil-title">
       <h3 id="fulfil-title" className="flex items-center gap-2 font-display text-base font-bold text-ink">
-        <TruckIcon className="h-4 w-4 text-maroon" /> Update fulfilment
+        <TruckIcon className="h-4 w-4 text-royal" /> Update fulfilment
       </h3>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
         <span className="font-medium text-ink/75">Current status:</span>
@@ -413,7 +413,7 @@ function OrderDrawer({ orderId, fallback, onClose }: { orderId: string; fallback
             <div className="space-y-5">
               <section className="rounded-2xl border border-line bg-surface p-5">
                 <h3 className="flex items-center gap-2 font-display text-base font-bold text-ink">
-                  <PackageIcon className="h-4 w-4 text-saffron" /> Items ({order.items.reduce((n, i) => n + i.qty, 0)})
+                  <PackageIcon className="h-4 w-4 text-copper" /> Items ({order.items.reduce((n, i) => n + i.qty, 0)})
                 </h3>
                 <div className="mt-3">
                   <OrderItemsList items={order.items} />
@@ -434,7 +434,7 @@ function OrderDrawer({ orderId, fallback, onClose }: { orderId: string; fallback
             <div className="space-y-5">
               <section className="rounded-2xl border border-line bg-surface p-5">
                 <h3 className="flex items-center gap-2 font-display text-base font-bold text-ink">
-                  <MapPinIcon className="h-4 w-4 text-saffron" /> Shipping address
+                  <MapPinIcon className="h-4 w-4 text-copper" /> Shipping address
                 </h3>
                 <div className="mt-2.5 text-sm">
                   <p className="font-semibold text-ink">{order.shippingAddress.fullName}</p>
@@ -470,7 +470,7 @@ function OrderDrawer({ orderId, fallback, onClose }: { orderId: string; fallback
 
               <section className="rounded-2xl border border-line bg-surface p-5">
                 <h3 className="flex items-center gap-2 font-display text-base font-bold text-ink">
-                  <ClockIcon className="h-4 w-4 text-saffron" /> Timeline
+                  <ClockIcon className="h-4 w-4 text-copper" /> Timeline
                 </h3>
                 {order.timeline?.length ? (
                   <ol className="mt-3 space-y-3.5">
@@ -479,7 +479,7 @@ function OrderDrawer({ orderId, fallback, onClose }: { orderId: string; fallback
                         <span
                           className={clsx(
                             'mt-1.5 h-2 w-2 shrink-0 rounded-full',
-                            t.status === 'cancelled' || t.status === 'failed' ? 'bg-danger' : t.status === 'refunded' ? 'bg-muted' : 'bg-maroon',
+                            t.status === 'cancelled' || t.status === 'failed' ? 'bg-danger' : t.status === 'refunded' ? 'bg-muted' : 'bg-royal',
                           )}
                           aria-hidden="true"
                         />
@@ -505,7 +505,7 @@ function OrderDrawer({ orderId, fallback, onClose }: { orderId: string; fallback
           </div>
 
           {order.paymentMethod === 'cod' && order.paymentStatus === 'pending' && order.fulfillmentStatus !== 'cancelled' && (
-            <p className="flex items-start gap-2 rounded-2xl border border-saffron/25 bg-saffron/[0.06] px-4 py-3 text-xs leading-relaxed text-[#8f3d14]">
+            <p className="flex items-start gap-2 rounded-2xl border border-copper/25 bg-copper/[0.06] px-4 py-3 text-xs leading-relaxed text-[#7f3413]">
               <BanknoteIcon className="mt-0.5 h-4 w-4 shrink-0" /> Cash on Delivery order — payment is collected on delivery and auto-marked paid when you set the status to Delivered.
             </p>
           )}
@@ -607,7 +607,7 @@ export default function AdminOrders() {
             </select>
           </div>
           {hasFilters && (
-            <button type="button" className="btn-ghost btn-sm text-maroon" onClick={() => setSp({}, { replace: true })}>
+            <button type="button" className="btn-ghost btn-sm text-royal" onClick={() => setSp({}, { replace: true })}>
               Clear filters
             </button>
           )}
@@ -663,7 +663,7 @@ export default function AdminOrders() {
                   return (
                     <tr key={o._id} className="transition-colors hover:bg-raised/40">
                       <td className="table-cell px-5">
-                        <span className="font-mono text-[12.5px] font-semibold text-maroon">{o.orderNumber}</span>
+                        <span className="font-mono text-[12.5px] font-semibold text-royal">{o.orderNumber}</span>
                         <p className="mt-0.5 text-[11px] text-muted">
                           {o.items.reduce((n, i) => n + i.qty, 0)} item{o.items.reduce((n, i) => n + i.qty, 0) === 1 ? '' : 's'} · {gatewayBadge(o)}
                         </p>

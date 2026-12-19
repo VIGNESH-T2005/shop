@@ -58,7 +58,7 @@ export function AmountSummary({
           <dd className="font-medium tabular-nums text-ink">{shipping === 0 ? <span className="font-semibold text-ok">FREE</span> : formatINR(shipping)}</dd>
         </div>
         {typeof freeShippingGap === 'number' && freeShippingGap > 0 && shippingMethod !== 'express' && (
-          <p className="rounded-xl bg-saffron/[0.08] px-3 py-2 text-xs leading-relaxed text-[#8f3d14]">
+          <p className="rounded-xl bg-copper/[0.08] px-3 py-2 text-xs leading-relaxed text-[#7f3413]">
             Add <span className="font-semibold">{formatINR(freeShippingGap)}</span> more for free standard delivery.
           </p>
         )}

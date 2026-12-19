@@ -49,7 +49,7 @@ export default function Wishlist() {
         {!user && ids.length > 0 && (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5">
             <p className="flex items-center gap-2.5 text-sm text-muted">
-              <UserIcon className="h-4 w-4 shrink-0 text-maroon" />
+              <UserIcon className="h-4 w-4 shrink-0 text-royal" />
               You&apos;re browsing as a guest — sign in to keep this wishlist saved across your devices.
             </p>
             <Link to="/login?next=%2Fwishlist" className="btn-outline btn-sm shrink-0">

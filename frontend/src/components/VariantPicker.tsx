@@ -42,8 +42,8 @@ export function VariantPicker({
               className={clsx(
                 'rounded-full border px-4 py-1.5 text-[13px] font-medium transition-colors',
                 active
-                  ? 'border-maroon bg-maroon text-white'
-                  : 'border-line bg-surface text-ink hover:border-maroon/50 hover:text-maroon',
+                  ? 'border-royal bg-royal text-white'
+                  : 'border-line bg-surface text-ink hover:border-royal/50 hover:text-royal',
                 soldOut && 'cursor-not-allowed border-line/60 bg-raised text-muted/50 line-through hover:border-line/60 hover:text-muted/50',
               )}
             >

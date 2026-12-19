@@ -6,11 +6,11 @@ ShopZone is a full-stack Indian multi-category online store built with the MERN 
 
 ## What is in the store
 
-- **Storefront** — editorial homepage with hero, departments, The ShopZone Edit, seven festival campaign cards (Diwali, Pongal, Onam, Eid, Independence Day, Republic Day, Christmas), seasonal rails, featured brands and a newsletter block. Warm ivory, maroon, saffron and forest green palette; responsive from 360px up; respects reduced motion.
+- **Storefront** — editorial homepage with hero, departments, The ShopZone Edit, seven festival campaign cards (Diwali, Pongal, Onam, Eid, Independence Day, Republic Day, Christmas), seasonal rails, featured brands and a newsletter block. Warm sand, royal indigo, burnt copper, pine green and antique gold palette with a WebGL 3D bangle stack (flat SVG fallback), GSAP entrance/scroll reveals, photo parallax and a service ticker; responsive from 360px up; respects reduced motion.
 - **Catalogue** — 100 products across 8 departments (Fashion, Electronics, Beauty, Home & Living, Footwear, Accessories, Sports, Lifestyle), each with its own WebP product photos, variants and stock, MRP and selling price in INR (GST-inclusive), GST rate, HSN code, specs and reviews.
 - **Shopping** — search with suggestions, category/subcategory/brand/price/rating/stock filters, sorting, quick view, wishlist (guest and account), recently viewed, related products.
 - **Cart & checkout** — guest or signed-in cart, server-priced totals with GST breakdown, coupons, standard (₹49, free at ₹999+ after discounts) or express (₹149) delivery, PIN-code serviceability and ETA, address step, payment step (demo UPI, demo card, Cash on Delivery, optional Stripe test mode), review and confirmation. Idempotency keys prevent duplicate orders.
-- **Orders** — My Orders with timeline, GST-inclusive totals, tracking details, self-service cancellation before shipping, reorder, and honest demo/simulated labels.
+- **Orders** — My Orders with status tabs (all, in progress, delivered, cancelled), progress timeline, GST-inclusive totals, tracking details, self-service cancellation before shipping, reorder, and honest demo/simulated labels.
 - **Admin console** — dashboard with revenue, orders and low-stock stats, order management (status transitions, tracking, cancellation, partial/full refunds), product CRUD with variants/specs/images, category CRUD, coupon CRUD, and customer accounts with role/status controls and self-protection.
 - **Security** — short-lived access cookie plus rotating refresh cookie stored hashed server-side, reuse detection, bcrypt passwords, zod validation on every input, rate limiting on auth and payment routes, Helmet, CORS allow-list with an `X-Requested-With: shop-zone` requirement on writes, admin-role enforcement on the API.
 
@@ -18,7 +18,7 @@ ShopZone is a full-stack Indian multi-category online store built with the MERN 
 
 | Layer | Tools |
 | --- | --- |
-| Frontend | React 18, Vite 5, TypeScript, Tailwind CSS 3, React Router 6, TanStack Query 5, Zustand, React Hook Form + Zod, Recharts |
+| Frontend | React 18, Vite 5, TypeScript, Tailwind CSS 3, React Router 6, TanStack Query 5, Zustand, React Hook Form + Zod, Recharts, Three.js + React Three Fiber + Drei, GSAP + ScrollTrigger |
 | Backend | Node.js, Express 4, TypeScript, MongoDB + Mongoose 8, Zod, JWT (httpOnly cookies), Helmet, express-rate-limit |
 | Optional services | Stripe test mode, Google Identity Services, Cloudinary uploads, SMTP/Resend email |
 
@@ -152,7 +152,7 @@ All responses use `{ "success": true, "data": ... }` or `{ "success": false, "er
 | POST | `/api/checkout/session` | optional | Create pending order + Stripe Checkout Session |
 | POST | `/api/webhooks/stripe` | signature | Verified, idempotent Stripe fulfilment |
 | GET | `/api/orders/by-session` | public | Order lookup for the Stripe success page |
-| GET | `/api/orders`, `/api/orders/:id` | user | My orders and order detail |
+| GET | `/api/orders`, `/api/orders/:id` | user | My orders (`page`, `limit`, optional `status`: `active`, `delivered`, `cancelled`) and order detail |
 | POST | `/api/orders/:id/cancel` | user / admin | Cancel before shipping; refunds and restocks |
 | GET/POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/google`, `/api/auth/refresh`, `/api/auth/logout` | public | Authentication (cookies) |
 | GET | `/api/auth/config` | public | Whether Google sign-in is configured |

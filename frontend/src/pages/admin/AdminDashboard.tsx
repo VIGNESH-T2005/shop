@@ -10,10 +10,10 @@ import { api } from '../../lib/api';
 import { formatDate, formatINR, statusLabel } from '../../lib/format';
 import type { AdminStats } from '../../types';
 
-const AXIS = { stroke: '#9c8f7e', fontSize: 11 };
+const AXIS = { stroke: '#6B675E', fontSize: 11 };
 const TOOLTIP_STYLE = {
-  contentStyle: { background: '#ffffff', border: '1px solid #EADFCB', borderRadius: 12, color: '#252525', fontSize: 12, boxShadow: '0 8px 24px rgb(37 37 37 / 0.08)' },
-  labelStyle: { color: '#6E6358', fontWeight: 600 },
+  contentStyle: { background: '#FFFCF6', border: '1px solid #DED2BE', borderRadius: 12, color: '#1D2230', fontSize: 12, boxShadow: '0 8px 24px rgb(29 34 48 / 0.08)' },
+  labelStyle: { color: '#6B675E', fontWeight: 600 },
 };
 
 export default function AdminDashboard() {
@@ -63,21 +63,21 @@ export default function AdminDashboard() {
       value: String(s.totalOrders),
       hint: `${s.toFulfil} awaiting fulfilment`,
       icon: <PackageIcon className="h-5 w-5" />,
-      tone: 'bg-maroon/[0.08] text-maroon',
+      tone: 'bg-royal/[0.08] text-royal',
     },
     {
       label: 'Customers',
       value: String(s.customers),
       hint: 'Registered customer accounts',
       icon: <UsersIcon className="h-5 w-5" />,
-      tone: 'bg-saffron/[0.12] text-[#b04a19]',
+      tone: 'bg-copper/[0.12] text-[#8e3e1c]',
     },
     {
       label: 'Live products',
       value: String(s.products),
       hint: 'Listings in the catalogue',
       icon: <BagIcon className="h-5 w-5" />,
-      tone: 'bg-forest/10 text-forest',
+      tone: 'bg-pine/10 text-pine',
     },
   ];
 
@@ -89,13 +89,13 @@ export default function AdminDashboard() {
       {(s.toFulfil > 0 || s.codPending > 0) && (
         <div className="flex flex-wrap items-center gap-3">
           {s.toFulfil > 0 && (
-            <Link to="/admin/orders?status=confirmed" className="inline-flex items-center gap-2 rounded-full border border-saffron/30 bg-saffron/[0.08] px-4 py-2 text-xs font-semibold text-[#8f3d14] transition-colors hover:bg-saffron/[0.14]">
+            <Link to="/admin/orders?status=confirmed" className="inline-flex items-center gap-2 rounded-full border border-copper/30 bg-copper/[0.08] px-4 py-2 text-xs font-semibold text-[#7f3413] transition-colors hover:bg-copper/[0.14]">
               <TruckIcon className="h-4 w-4" /> {s.toFulfil} order{s.toFulfil === 1 ? '' : 's'} to confirm or pack <ArrowRightIcon className="h-3.5 w-3.5" />
             </Link>
           )}
           {s.codPending > 0 && (
-            <Link to="/admin/orders?paymentStatus=pending" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink/75 transition-colors hover:border-maroon/30">
-              <BanknoteIcon className="h-4 w-4 text-maroon" /> {s.codPending} COD payment{s.codPending === 1 ? '' : 's'} pending
+            <Link to="/admin/orders?paymentStatus=pending" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink/75 transition-colors hover:border-royal/30">
+              <BanknoteIcon className="h-4 w-4 text-royal" /> {s.codPending} COD payment{s.codPending === 1 ? '' : 's'} pending
             </Link>
           )}
         </div>
@@ -120,7 +120,7 @@ export default function AdminDashboard() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="revenue-chart-title" className="flex items-center gap-2 font-display text-lg font-bold text-ink">
-              <ChartIcon className="h-[18px] w-[18px] text-maroon" /> Revenue, last 30 days
+              <ChartIcon className="h-[18px] w-[18px] text-royal" /> Revenue, last 30 days
             </h2>
             <p className="mt-0.5 text-xs text-muted">Net collected revenue (paid orders minus refunds) in Indian Rupees.</p>
           </div>
@@ -143,19 +143,19 @@ export default function AdminDashboard() {
               <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7B1835" stopOpacity={0.24} />
-                    <stop offset="100%" stopColor="#7B1835" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#253268" stopOpacity={0.24} />
+                    <stop offset="100%" stopColor="#253268" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#EADFCB" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="label" {...AXIS} tickLine={false} axisLine={{ stroke: '#EADFCB' }} tickFormatter={(v: string) => v.replace(/, \d{4}$/, '')} minTickGap={24} />
+                <CartesianGrid stroke="#DED2BE" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="label" {...AXIS} tickLine={false} axisLine={{ stroke: '#DED2BE' }} tickFormatter={(v: string) => v.replace(/, \d{4}$/, '')} minTickGap={24} />
                 <YAxis {...AXIS} tickLine={false} axisLine={false} width={54} tickFormatter={(v: number) => `₹${v >= 1000 ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : v}`} />
                 <Tooltip
                   {...TOOLTIP_STYLE}
                   formatter={(value: number, _name, item) => [`${formatINR(Math.round(value * 100))}`, `${(item?.payload as { orders?: number })?.orders ?? 0} orders`]}
                   labelFormatter={(label: string) => label}
                 />
-                <Area type="monotone" dataKey="revenue" stroke="#7B1835" strokeWidth={2.5} fill="url(#revenueFill)" dot={false} activeDot={{ r: 4, fill: '#7B1835', stroke: '#fff', strokeWidth: 2 }} />
+                <Area type="monotone" dataKey="revenue" stroke="#253268" strokeWidth={2.5} fill="url(#revenueFill)" dot={false} activeDot={{ r: 4, fill: '#253268', stroke: '#fff', strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -172,7 +172,7 @@ export default function AdminDashboard() {
               </h2>
               <p className="mt-0.5 text-xs text-muted">Latest activity across the store.</p>
             </div>
-            <Link to="/admin/orders" className="text-xs font-semibold text-maroon underline-offset-4 hover:underline">
+            <Link to="/admin/orders" className="text-xs font-semibold text-royal underline-offset-4 hover:underline">
               View all
             </Link>
           </div>
@@ -194,7 +194,7 @@ export default function AdminDashboard() {
                   {s.recentOrders.map((o) => (
                     <tr key={o._id} className="transition-colors hover:bg-raised/40">
                       <td className="table-cell px-5 sm:px-6">
-                        <Link to={`/admin/orders?order=${o._id}`} className="font-mono text-[12.5px] font-semibold text-maroon hover:underline">
+                        <Link to={`/admin/orders?order=${o._id}`} className="font-mono text-[12.5px] font-semibold text-royal hover:underline">
                           {o.orderNumber}
                         </Link>
                         <p className="mt-0.5 text-[11px] text-muted">{formatDate(o.createdAt)}</p>
@@ -205,7 +205,7 @@ export default function AdminDashboard() {
                       </td>
                       <td className="table-cell px-3 text-right font-semibold tabular-nums">{formatINR(o.total)}</td>
                       <td className="table-cell px-3">
-                        <span className={`badge ${o.paymentStatus === 'paid' ? 'bg-ok/10 text-ok' : o.paymentStatus === 'pending' ? 'bg-gold/15 text-[#8a6100]' : o.paymentStatus === 'failed' ? 'bg-danger/10 text-danger' : 'bg-ink/[0.07] text-ink/70'}`}>
+                        <span className={`badge ${o.paymentStatus === 'paid' ? 'bg-ok/10 text-ok' : o.paymentStatus === 'pending' ? 'bg-gold/15 text-[#7a5a12]' : o.paymentStatus === 'failed' ? 'bg-danger/10 text-danger' : 'bg-ink/[0.07] text-ink/70'}`}>
                           {statusLabel[o.paymentStatus] ?? o.paymentStatus}
                         </span>
                       </td>
@@ -243,7 +243,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-raised">
                       <div
-                        className={`h-full rounded-full ${row.status === 'cancelled' ? 'bg-danger/70' : row.status === 'delivered' ? 'bg-ok/80' : 'bg-maroon/75'}`}
+                        className={`h-full rounded-full ${row.status === 'cancelled' ? 'bg-danger/70' : row.status === 'delivered' ? 'bg-ok/80' : 'bg-royal/75'}`}
                         style={{ width: `${Math.max(6, (row.count / maxStatus) * 100)}%` }}
                       />
                     </div>
@@ -288,11 +288,11 @@ export default function AdminDashboard() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 id="low-stock-title" className="flex items-center gap-2 font-display text-lg font-bold text-ink">
-                <AlertIcon className="h-[18px] w-[18px] text-saffron" /> Low stock alerts
+                <AlertIcon className="h-[18px] w-[18px] text-copper" /> Low stock alerts
               </h2>
               <p className="mt-0.5 text-xs text-muted">Variants with 5 or fewer units remaining.</p>
             </div>
-            {s.lowStock.length > 0 && <span className="badge bg-saffron/12 text-[#a84817]">{s.lowStock.length}</span>}
+            {s.lowStock.length > 0 && <span className="badge bg-copper/12 text-[#8e3e1c]">{s.lowStock.length}</span>}
           </div>
           {s.lowStock.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">Everything is well stocked.</p>
@@ -304,12 +304,12 @@ export default function AdminDashboard() {
                     <ProductImage src={l.image} alt="" className="h-full w-full object-cover" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <Link to={`/product/${l.slug}`} className="line-clamp-1 text-[13px] font-semibold text-ink hover:text-maroon">
+                    <Link to={`/product/${l.slug}`} className="line-clamp-1 text-[13px] font-semibold text-ink hover:text-royal">
                       {l.title}
                     </Link>
                     <p className="font-mono text-[11px] text-muted">{l.sku}</p>
                   </div>
-                  <span className={`badge shrink-0 ${l.stock === 0 ? 'bg-danger/10 text-danger' : 'bg-saffron/12 text-[#a84817]'}`}>{l.stock === 0 ? 'Out of stock' : `${l.stock} left`}</span>
+                  <span className={`badge shrink-0 ${l.stock === 0 ? 'bg-danger/10 text-danger' : 'bg-copper/12 text-[#8e3e1c]'}`}>{l.stock === 0 ? 'Out of stock' : `${l.stock} left`}</span>
                 </li>
               ))}
             </ul>

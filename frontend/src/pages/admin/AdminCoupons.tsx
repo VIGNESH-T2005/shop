@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Drawer } from '../../components/Drawer';
-import { PencilIcon, PlusIcon, TicketIcon, TrashIcon } from '../../components/Icons';
+import { ClockIcon, PencilIcon, PlusIcon, SearchIcon, TagIcon, TicketIcon, TrashIcon } from '../../components/Icons';
+import { Reveal } from '../../components/Reveal';
 import { Seo } from '../../components/Seo';
 import { Skeleton } from '../../components/Skeleton';
 import { EmptyState, ErrorState, Spinner } from '../../components/StateViews';
@@ -72,9 +73,24 @@ function toBody(c: Coupon, patch: { isActive?: boolean } = {}) {
 function couponStatus(c: Coupon): { label: string; tone: string } {
   if (!c.isActive) return { label: 'Disabled', tone: 'bg-ink/[0.07] text-ink/60' };
   if (c.expiresAt && new Date(c.expiresAt).getTime() < Date.now()) return { label: 'Expired', tone: 'bg-danger/10 text-danger' };
-  if (c.usageLimit !== undefined && c.usedCount >= c.usageLimit) return { label: 'Limit reached', tone: 'bg-gold/15 text-[#8a6100]' };
+  if (c.usageLimit !== undefined && c.usedCount >= c.usageLimit) return { label: 'Limit reached', tone: 'bg-gold/15 text-[#7a5a12]' };
   return { label: 'Active', tone: 'bg-ok/10 text-ok' };
 }
+
+type CouponFilter = 'all' | 'active' | 'paused' | 'finished';
+type CouponGroup = Exclude<CouponFilter, 'all'>;
+
+function couponGroup(c: Coupon): CouponGroup {
+  if (!c.isActive) return 'paused';
+  return couponStatus(c).label === 'Active' ? 'active' : 'finished';
+}
+
+const FILTERS: { id: CouponFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'active', label: 'Active' },
+  { id: 'paused', label: 'Paused' },
+  { id: 'finished', label: 'Finished' },
+];
 
 function CouponDrawer({ open, initial, onClose }: { open: boolean; initial: FormState | null; onClose: () => void }) {
   const qc = useQueryClient();
@@ -145,6 +161,8 @@ function CouponDrawer({ open, initial, onClose }: { open: boolean; initial: Form
     });
   };
 
+  const previewValue = f.value.trim() ? f.value.trim() : '0';
+
   return (
     <Drawer open={open} onClose={onClose} title={f.id ? `Edit ${f.code || 'coupon'}` : 'New coupon'} subtitle="Discount rules applied at cart and checkout" width="max-w-2xl">
       <form onSubmit={submit} className="space-y-5" noValidate>
@@ -153,6 +171,20 @@ function CouponDrawer({ open, initial, onClose }: { open: boolean; initial: Form
             {error}
           </p>
         )}
+
+        <div className="relative rounded-2xl border border-dashed border-royal/30 bg-royal/[0.03] p-4">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-copper">Live preview</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate font-mono text-base font-bold tracking-[0.06em] text-ink">{f.code.trim().toUpperCase() || 'YOURCODE'}</p>
+              <p className="mt-0.5 truncate text-[11px] text-muted">{f.description.trim() || 'Discount code for ShopZone carts.'}</p>
+            </div>
+            <p className="font-display text-2xl font-extrabold leading-none text-royal">
+              {f.type === 'percent' ? `${previewValue}%` : `₹${previewValue}`}
+              <span className="ml-1 font-sans text-xs font-semibold text-ink/65">off</span>
+            </p>
+          </div>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -227,8 +259,8 @@ function CouponDrawer({ open, initial, onClose }: { open: boolean; initial: Form
             <label htmlFor="coupon-expiry" className="label">Expires at end of <span className="font-normal text-muted">(optional)</span></label>
             <input id="coupon-expiry" className="input" type="date" value={f.expiresAt} onChange={(e) => setF((p) => ({ ...p, expiresAt: e.target.value }))} />
           </div>
-          <label className="flex cursor-pointer items-center gap-2.5 self-end rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink has-[:checked]:border-maroon/40 has-[:checked]:bg-maroon/[0.03]">
-            <input type="checkbox" className="h-4 w-4 rounded border-line accent-[#7B1835]" checked={f.isActive} onChange={(e) => setF((p) => ({ ...p, isActive: e.target.checked }))} />
+          <label className="flex cursor-pointer items-center gap-2.5 self-end rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink has-[:checked]:border-royal/40 has-[:checked]:bg-royal/[0.03]">
+            <input type="checkbox" className="h-4 w-4 rounded border-line accent-[#253268]" checked={f.isActive} onChange={(e) => setF((p) => ({ ...p, isActive: e.target.checked }))} />
             Coupon is active and can be redeemed
           </label>
         </div>
@@ -256,6 +288,9 @@ export default function AdminCoupons() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<FormState | null>(null);
   const [busyId, setBusyId] = useState('');
+  const [confirmId, setConfirmId] = useState('');
+  const [filter, setFilter] = useState<CouponFilter>('all');
+  const [search, setSearch] = useState('');
 
   const q = useQuery({ queryKey: ['admin-coupons'], queryFn: () => api<Coupon[]>('/admin/coupons') });
 
@@ -276,36 +311,155 @@ export default function AdminCoupons() {
       void qc.invalidateQueries({ queryKey: ['admin-coupons'] });
     },
     onError: (e) => toast.error(errorText(e)),
-    onSettled: () => setBusyId(''),
+    onSettled: () => {
+      setBusyId('');
+      setConfirmId('');
+    },
   });
 
   const coupons = q.data ?? [];
+
+  const counts = useMemo(() => {
+    const base: Record<CouponFilter, number> = { all: coupons.length, active: 0, paused: 0, finished: 0 };
+    for (const c of coupons) base[couponGroup(c)] += 1;
+    return base;
+  }, [coupons]);
+
+  const stats = useMemo(() => {
+    const now = Date.now();
+    return {
+      redemptions: coupons.reduce((n, c) => n + (c.usedCount || 0), 0),
+      endingSoon: coupons.filter((c) => {
+        if (!c.isActive || !c.expiresAt) return false;
+        const ms = new Date(c.expiresAt).getTime() - now;
+        return ms > 0 && ms <= 30 * 86_400_000;
+      }).length,
+    };
+  }, [coupons]);
+
+  const term = search.trim().toLowerCase();
+  const filtered = useMemo(
+    () =>
+      coupons.filter((c) => {
+        if (filter !== 'all' && couponGroup(c) !== filter) return false;
+        if (!term) return true;
+        return c.code.toLowerCase().includes(term) || (c.description ?? '').toLowerCase().includes(term);
+      }),
+    [coupons, filter, term],
+  );
+
+  const openNew = () => {
+    setEditing(blank());
+    setDrawerOpen(true);
+  };
 
   return (
     <div className="space-y-5">
       <Seo title="Admin Coupons | ShopZone" description="Manage ShopZone discount coupons." />
 
-      <div className="card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
-        <p className="text-xs text-muted">
-          {coupons.length} coupon{coupons.length === 1 ? '' : 's'} ·{' '}
-          {coupons.filter((c) => couponStatus(c).label === 'Active').length} currently active
-        </p>
-        <button
-          type="button"
-          className="btn-primary btn-sm ml-auto"
-          onClick={() => {
-            setEditing(blank());
-            setDrawerOpen(true);
-          }}
-        >
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-copper">Promotions</p>
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">Coupons</h1>
+          <p className="mt-1 max-w-xl text-sm text-muted">
+            Run percentage and flat discounts with order minimums, caps and usage limits.
+          </p>
+        </div>
+        <button type="button" className="btn-primary btn-sm ml-auto" onClick={openNew}>
           <PlusIcon className="h-4 w-4" /> New coupon
         </button>
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-surface p-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-royal/[0.07] text-royal" aria-hidden="true">
+            <TicketIcon className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="font-display text-2xl font-extrabold leading-none text-ink">{counts.active}</p>
+            <p className="mt-1 text-xs font-medium text-ink/75">Active codes</p>
+            <p className="text-[11px] text-muted">of {coupons.length} coupon{coupons.length === 1 ? '' : 's'}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-surface p-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-copper/[0.09] text-copper" aria-hidden="true">
+            <TagIcon className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="font-display text-2xl font-extrabold leading-none text-ink">{stats.redemptions.toLocaleString('en-IN')}</p>
+            <p className="mt-1 text-xs font-medium text-ink/75">Total redemptions</p>
+            <p className="text-[11px] text-muted">orders placed with a code</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-surface p-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pine/[0.08] text-pine" aria-hidden="true">
+            <ClockIcon className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="font-display text-2xl font-extrabold leading-none text-ink">{stats.endingSoon}</p>
+            <p className="mt-1 text-xs font-medium text-ink/75">Ending in 30 days</p>
+            <p className="text-[11px] text-muted">{stats.endingSoon ? 'active codes nearing expiry' : 'no upcoming expiries'}</p>
+          </div>
+        </div>
+      </div>
+
+      {coupons.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-1.5">
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+                className={clsx(
+                  'inline-flex items-center rounded-xl border px-3 py-2 text-xs font-semibold transition-colors',
+                  filter === f.id
+                    ? 'border-royal bg-royal text-white shadow-sm'
+                    : 'border-line bg-surface text-ink/70 hover:border-royal/40 hover:text-royal',
+                )}
+              >
+                {f.label}
+                <span
+                  className={clsx(
+                    'ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none',
+                    filter === f.id ? 'bg-white/15 text-white' : 'bg-raised text-muted',
+                  )}
+                >
+                  {counts[f.id]}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="relative lg:w-72">
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <label htmlFor="coupon-search" className="sr-only">
+              Search coupons
+            </label>
+            <input
+              id="coupon-search"
+              className="input h-10 pl-9"
+              placeholder="Search code or description"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </div>
+      )}
+
       {q.isLoading ? (
-        <div className="card space-y-3 p-5">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-12 w-full" />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="rounded-2xl border border-line bg-surface p-5">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-5 w-28" />
+                <Skeleton className="h-6 w-11 rounded-full" />
+              </div>
+              <Skeleton className="mt-3 h-3 w-3/4" />
+              <Skeleton className="mt-6 h-8 w-32" />
+              <Skeleton className="mt-5 h-2 w-full rounded-full" />
+              <Skeleton className="mt-4 h-3 w-1/2" />
+            </div>
           ))}
         </div>
       ) : q.isError ? (
@@ -317,102 +471,230 @@ export default function AdminCoupons() {
             title="No coupons yet"
             message="Create a discount code to run promotions at cart and checkout."
             action={
-              <button type="button" className="btn-primary btn-sm" onClick={() => { setEditing(blank()); setDrawerOpen(true); }}>
+              <button type="button" className="btn-primary btn-sm" onClick={openNew}>
                 New coupon
               </button>
             }
           />
         </div>
-      ) : (
-        <div className="card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[920px] text-left">
-              <caption className="sr-only">Coupons</caption>
-              <thead className="table-head">
-                <tr>
-                  <th className="px-5 py-3">Code</th>
-                  <th className="px-3 py-3">Discount</th>
-                  <th className="px-3 py-3">Min. order</th>
-                  <th className="px-3 py-3">Max cap</th>
-                  <th className="px-3 py-3">Used</th>
-                  <th className="px-3 py-3">Expires</th>
-                  <th className="px-3 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {coupons.map((c) => {
-                  const st = couponStatus(c);
-                  const busy = busyId === c._id;
-                  return (
-                    <tr key={c._id} className="transition-colors hover:bg-raised/40">
-                      <td className="table-cell px-5">
-                        <p className="font-mono text-[13px] font-bold tracking-wide text-maroon">{c.code}</p>
-                        {c.description && <p className="mt-0.5 max-w-[220px] truncate text-[11px] text-muted">{c.description}</p>}
-                      </td>
-                      <td className="table-cell px-3 text-[13px] font-semibold text-ink">{c.type === 'percent' ? `${c.value}% off` : `${formatINR(c.value)} off`}</td>
-                      <td className="table-cell px-3 text-[12.5px] tabular-nums text-ink/80">{c.minSubtotal ? formatINR(c.minSubtotal) : '—'}</td>
-                      <td className="table-cell px-3 text-[12.5px] tabular-nums text-ink/80">{c.maxDiscount ? formatINR(c.maxDiscount) : '—'}</td>
-                      <td className="table-cell px-3 text-[12.5px] tabular-nums text-ink/80">
-                        {c.usedCount}
-                        {c.usageLimit ? ` / ${c.usageLimit}` : ''}
-                      </td>
-                      <td className="table-cell px-3 whitespace-nowrap text-[12.5px] text-ink/80">{c.expiresAt ? formatDate(c.expiresAt) : 'Never'}</td>
-                      <td className="table-cell px-3">
-                        <span className={clsx('badge', st.tone)}>{st.label}</span>
-                      </td>
-                      <td className="table-cell px-5">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink disabled:opacity-40"
-                            disabled={busy}
-                            onClick={() => {
-                              setBusyId(c._id);
-                              toggle.mutate(c);
-                            }}
-                          >
-                            {c.isActive ? 'Disable' : 'Enable'}
-                          </button>
-                          <button
-                            type="button"
-                            className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-maroon/10 hover:text-maroon"
-                            onClick={() => {
-                              setEditing(toForm(c));
-                              setDrawerOpen(true);
-                            }}
-                            aria-label={`Edit ${c.code}`}
-                            title="Edit"
-                          >
-                            <PencilIcon className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-40"
-                            disabled={busy}
-                            onClick={() => {
-                              if (window.confirm(`Delete coupon ${c.code}? Customers will no longer be able to redeem it.`)) {
-                                setBusyId(c._id);
-                                del.mutate(c._id);
-                              }
-                            }}
-                            aria-label={`Delete ${c.code}`}
-                            title="Delete"
-                          >
-                            {busy ? <Spinner className="h-3.5 w-3.5" /> : <TrashIcon className="h-4 w-4" />}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+      ) : filtered.length === 0 ? (
+        <div className="card">
+          <EmptyState
+            icon={<SearchIcon className="h-8 w-8" />}
+            title="No coupons match"
+            message="Try a different status tab or clear the search."
+            action={
+              <button
+                type="button"
+                className="btn-outline btn-sm"
+                onClick={() => {
+                  setFilter('all');
+                  setSearch('');
+                }}
+              >
+                Clear filters
+              </button>
+            }
+          />
         </div>
+      ) : (
+        <Reveal key={filter} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" stagger={0.07}>
+          {filtered.map((c) => (
+            <CouponCard
+              key={c._id}
+              coupon={c}
+              busy={busyId === c._id}
+              confirming={confirmId === c._id}
+              onToggle={() => {
+                setBusyId(c._id);
+                toggle.mutate(c);
+              }}
+              onEdit={() => {
+                setEditing(toForm(c));
+                setDrawerOpen(true);
+              }}
+              onAskDelete={() => setConfirmId(c._id)}
+              onCancelDelete={() => setConfirmId('')}
+              onConfirmDelete={() => {
+                setBusyId(c._id);
+                del.mutate(c._id);
+              }}
+            />
+          ))}
+        </Reveal>
       )}
 
       {drawerOpen && <CouponDrawer open={drawerOpen} initial={editing} onClose={() => setDrawerOpen(false)} />}
     </div>
+  );
+}
+
+function CouponCard({
+  coupon: c,
+  busy,
+  confirming,
+  onToggle,
+  onEdit,
+  onAskDelete,
+  onCancelDelete,
+  onConfirmDelete,
+}: {
+  coupon: Coupon;
+  busy: boolean;
+  confirming: boolean;
+  onToggle: () => void;
+  onEdit: () => void;
+  onAskDelete: () => void;
+  onCancelDelete: () => void;
+  onConfirmDelete: () => void;
+}) {
+  const st = couponStatus(c);
+  const group = couponGroup(c);
+  const accent = group === 'active' ? 'bg-royal' : group === 'paused' ? 'bg-ink/15' : 'bg-gold';
+  const pctUsed = c.usageLimit ? Math.min(100, Math.round((c.usedCount / c.usageLimit) * 100)) : 0;
+  const daysLeft = c.expiresAt ? Math.ceil((new Date(c.expiresAt).getTime() - Date.now()) / 86_400_000) : null;
+  const endingSoon = c.isActive && daysLeft !== null && daysLeft >= 0 && daysLeft <= 14;
+
+  return (
+    <article
+      data-coupon-card
+      className={clsx(
+        'relative rounded-2xl border border-line bg-surface shadow-card transition-shadow duration-300 hover:shadow-lift',
+        !c.isActive && 'bg-surface/85',
+      )}
+    >
+      <span className={clsx('absolute inset-y-0 left-0 w-1.5 rounded-l-2xl', accent)} aria-hidden="true" />
+
+      <div className="flex items-start justify-between gap-3 pb-4 pl-6 pr-5 pt-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[17px] font-bold tracking-[0.06em] text-ink">{c.code}</span>
+            <span className={clsx('badge', st.tone)}>{st.label}</span>
+            {endingSoon && (
+              <span className="badge bg-gold/15 text-[#7a5a12]">
+                {daysLeft === 0 ? 'Ends today' : `${daysLeft}d left`}
+              </span>
+            )}
+          </div>
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
+            {c.description || 'Discount code for ShopZone carts.'}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={c.isActive}
+          aria-label={`${c.isActive ? 'Disable' : 'Enable'} coupon ${c.code}`}
+          title={c.isActive ? 'Disable coupon' : 'Enable coupon'}
+          disabled={busy}
+          onClick={onToggle}
+          className={clsx(
+            'relative mt-0.5 h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-50',
+            c.isActive ? 'border-royal bg-royal' : 'border-line bg-raised',
+          )}
+        >
+          <span
+            className={clsx(
+              'absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-white shadow transition-transform duration-200',
+              c.isActive ? 'translate-x-[24px]' : 'translate-x-0.5',
+            )}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+
+      <div className="relative border-t border-dashed border-line">
+        <span className="absolute -left-2 -top-2 z-10 h-4 w-4 rounded-full border border-line bg-bg" aria-hidden="true" />
+        <span className="absolute -right-2 -top-2 z-10 h-4 w-4 rounded-full border border-line bg-bg" aria-hidden="true" />
+      </div>
+
+      <div className="px-5 pb-4 pl-6 pt-4">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="font-display text-[32px] font-extrabold leading-none tracking-tight text-royal">
+              {c.type === 'percent' ? `${c.value}%` : formatINR(c.value)}
+              <span className="ml-1.5 font-sans text-[13px] font-semibold text-ink/65">off</span>
+            </p>
+            <p className="mt-2 text-xs text-muted">
+              {c.minSubtotal ? `On orders of ${formatINR(c.minSubtotal)}+` : 'No minimum order value'}
+            </p>
+          </div>
+          {c.maxDiscount ? (
+            <p className="rounded-lg bg-raised/70 px-2.5 py-1 text-[11px] font-medium text-ink/70">
+              Cap {formatINR(c.maxDiscount)}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="mt-4">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="font-semibold uppercase tracking-[0.14em] text-muted">Usage</span>
+            <span className="tabular-nums text-ink/80">
+              {c.usedCount} redeemed{c.usageLimit ? ` of ${c.usageLimit}` : ' · no cap'}
+            </span>
+          </div>
+          {c.usageLimit ? (
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-raised">
+              <div
+                className={clsx('h-full rounded-full transition-[width] duration-500', pctUsed >= 100 ? 'bg-gold' : 'bg-royal')}
+                style={{ width: `${pctUsed}%` }}
+              />
+            </div>
+          ) : null}
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-line/70 pt-3">
+          <p className="flex items-center gap-1.5 text-[11px] text-muted">
+            <ClockIcon className="h-3.5 w-3.5 shrink-0" />
+            {c.expiresAt ? `Expires ${formatDate(c.expiresAt)}` : 'No expiry date'}
+          </p>
+
+          {confirming ? (
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-danger">Delete?</span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={onConfirmDelete}
+                className="rounded-lg bg-danger px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-danger/90 disabled:opacity-50"
+              >
+                {busy ? 'Deleting…' : 'Delete'}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={onCancelDelete}
+                className="rounded-lg px-2 py-1 text-[11px] font-semibold text-muted transition-colors hover:bg-ink/[0.05] disabled:opacity-50"
+              >
+                Keep
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={onEdit}
+                aria-label={`Edit ${c.code}`}
+                title="Edit"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-ink/70 transition-colors hover:bg-royal/[0.07] hover:text-royal"
+              >
+                <PencilIcon className="h-3.5 w-3.5" /> Edit
+              </button>
+              <button
+                type="button"
+                onClick={onAskDelete}
+                disabled={busy}
+                aria-label={`Delete ${c.code}`}
+                title="Delete"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-40"
+              >
+                {busy ? <Spinner className="h-3.5 w-3.5" /> : <TrashIcon className="h-3.5 w-3.5" />}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }

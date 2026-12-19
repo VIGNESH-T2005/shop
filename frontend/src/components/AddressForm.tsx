@@ -237,7 +237,7 @@ export function AddressForm({
             type="checkbox"
             checked={Boolean(values.isDefault)}
             onChange={(e) => set('isDefault', e.target.checked)}
-            className="h-4 w-4 rounded border-line accent-[#7B1835]"
+            className="h-4 w-4 rounded border-line accent-[#253268]"
           />
           Set as my default address
         </label>

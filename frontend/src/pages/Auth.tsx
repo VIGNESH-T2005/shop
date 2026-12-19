@@ -57,14 +57,14 @@ function AuthShell({ title, sub, children }: { title: string; sub?: ReactNode; c
           priority
           className="absolute inset-0 h-full w-full object-cover object-[center_18%]"
         />
-        <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/70 via-maroon/35 to-ink/95" />
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/70 via-royal/35 to-ink/95" />
 
         <span className="relative w-fit">
           <Logo light />
         </span>
 
         <div className="relative max-w-md">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3C36B]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#EDCB8B]">
             Everything you love. One place.
           </p>
           <p className="mt-4 font-serif text-4xl leading-[1.14] text-white xl:text-[42px]">
@@ -77,7 +77,7 @@ function AuthShell({ title, sub, children }: { title: string; sub?: ReactNode; c
               { icon: <ShieldIcon className="h-[18px] w-[18px]" />, text: 'UPI, cards and Cash on Delivery across India' },
             ].map((item) => (
               <li key={item.text} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-ink/35 text-[#F3C36B]">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-ink/35 text-[#EDCB8B]">
                   {item.icon}
                 </span>
                 <span className="pt-1.5">{item.text}</span>
@@ -95,7 +95,7 @@ function AuthShell({ title, sub, children }: { title: string; sub?: ReactNode; c
           <span className="lg:hidden">
             <Logo />
           </span>
-          <Link to="/" className="ml-auto text-xs font-semibold text-muted underline-offset-4 hover:text-maroon hover:underline">
+          <Link to="/" className="ml-auto text-xs font-semibold text-muted underline-offset-4 hover:text-royal hover:underline">
             ← Back to store
           </Link>
         </div>
@@ -219,7 +219,7 @@ function SignIn({ register: isRegister }: { register?: boolean }) {
           />
           {!isRegister && (
             <div className="mt-2 text-right">
-              <Link to={`/forgot-password${search}`} className="text-xs font-medium text-muted underline-offset-4 hover:text-maroon hover:underline">
+              <Link to={`/forgot-password${search}`} className="text-xs font-medium text-muted underline-offset-4 hover:text-royal hover:underline">
                 Forgot password?
               </Link>
             </div>
@@ -239,7 +239,7 @@ function SignIn({ register: isRegister }: { register?: boolean }) {
 
         {isRegister && (
           <p className="text-center text-[11px] leading-relaxed text-muted">
-            <LockIcon className="mr-1 inline h-3.5 w-3.5 text-maroon" />
+            <LockIcon className="mr-1 inline h-3.5 w-3.5 text-royal" />
             We use secure, http-only cookies to keep your session safe.
           </p>
         )}
@@ -286,7 +286,7 @@ function Forgot() {
             {m.isPending ? 'Sending…' : 'Send reset link'}
           </button>
           <p className="text-center text-sm">
-            <Link to="/login" className="text-muted underline-offset-4 hover:text-maroon hover:underline">
+            <Link to="/login" className="text-muted underline-offset-4 hover:text-royal hover:underline">
               ← Back to sign in
             </Link>
           </p>
@@ -353,7 +353,7 @@ function Reset() {
           {m.isPending ? 'Saving…' : 'Update password'}
         </button>
         <p className="text-center text-sm">
-          <Link to="/forgot-password" className="text-muted underline-offset-4 hover:text-maroon hover:underline">
+          <Link to="/forgot-password" className="text-muted underline-offset-4 hover:text-royal hover:underline">
             Request a new link
           </Link>
         </p>
@@ -410,7 +410,7 @@ function Verify() {
         </Link>
       ) : m.isPending ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface px-6 py-10" role="status" aria-live="polite">
-          <Spinner className="h-7 w-7 text-maroon" />
+          <Spinner className="h-7 w-7 text-royal" />
           <p className="text-sm text-muted">Confirming your email…</p>
         </div>
       ) : m.isSuccess ? (

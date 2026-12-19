@@ -120,7 +120,7 @@ export function CampaignBanners() {
             {c.tricolor && (
               <span className="absolute inset-x-0 top-0 z-10 flex h-1" aria-hidden="true">
                 <span className="flex-1 bg-[#E86B32]" />
-                <span className="flex-1 bg-[#FFF8ED]" />
+                <span className="flex-1 bg-[#FBF6EC]" />
                 <span className="flex-1 bg-[#1B7A4B]" />
               </span>
             )}
@@ -142,7 +142,7 @@ export function CampaignBanners() {
             <div className="relative">
               <h3 className="max-w-[230px] font-serif text-[27px] leading-[1.1] text-white">{c.title}</h3>
               <p className="mt-2 max-w-[250px] text-[13px] leading-relaxed text-white/80">{c.text}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F3C36B]">
+              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#EDCB8B]">
                 {c.cta}
                 <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </span>

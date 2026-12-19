@@ -2,19 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ShopZone design tokens: warm ivory paper, deep maroon ink, saffron accents and forest green. */
+/* ShopZone design tokens: warm sand paper, royal indigo, burnt copper, pine green and antique gold. */
 :root {
-  --bg: 255 248 237;
-  --surface: 255 255 255;
-  --raised: 251 243 231;
-  --line: 234 223 203;
-  --ink: 37 37 37;
-  --muted: 110 99 88;
-  --maroon: 123 24 53;
-  /* Deep saffron chosen to keep at least 4.5:1 contrast with white text and ivory backgrounds. */
-  --saffron: 186 70 18;
-  --forest: 23 63 53;
-  --gold: 214 152 22;
+  --bg: 246 241 231;
+  --surface: 255 252 246;
+  --raised: 237 229 214;
+  --line: 222 210 190;
+  --ink: 29 34 48;
+  --muted: 107 103 94;
+  --royal: 37 50 104;
+  /* Deep copper keeps at least 4.5:1 contrast with white text and sand backgrounds. */
+  --copper: 176 80 39;
+  --pine: 21 87 68;
+  --gold: 199 154 75;
   --danger: 179 38 30;
   --ok: 27 122 75;
   color-scheme: light;
@@ -24,21 +24,21 @@ body { @apply bg-bg font-sans text-ink antialiased; font-size: 15px; line-height
 h1, h2, h3, h4, h5 { @apply font-display; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
 a { color: inherit; }
 img { max-width: 100%; }
-:focus-visible { outline: 2px solid rgb(var(--saffron)); outline-offset: 2px; border-radius: 6px; }
-::selection { background: rgb(var(--saffron) / 0.25); }
+:focus-visible { outline: 2px solid rgb(var(--copper)); outline-offset: 2px; border-radius: 6px; }
+::selection { background: rgb(var(--copper) / 0.25); }
 
 @layer components {
   .container-x { @apply mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8; }
-  .btn { @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50; }
-  .btn-primary { @apply btn bg-maroon text-white shadow-sm hover:bg-[#61122a] hover:shadow-md; }
-  .btn-accent { @apply btn bg-saffron text-white shadow-sm hover:bg-[#9c3a0e] hover:shadow-md; }
-  .btn-outline { @apply btn border border-maroon/25 bg-surface text-maroon hover:border-maroon/50 hover:bg-maroon/[0.04]; }
-  .btn-soft { @apply btn bg-maroon/[0.06] text-maroon hover:bg-maroon/[0.12]; }
+  .btn { @apply inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-5 py-2.5 text-sm font-semibold tracking-[-0.01em] transition-all duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50; }
+  .btn-primary { @apply btn bg-royal text-white shadow-sm hover:-translate-y-0.5 hover:bg-[#1d2857] hover:shadow-md; }
+  .btn-accent { @apply btn bg-copper text-white shadow-sm hover:-translate-y-0.5 hover:bg-[#96421f] hover:shadow-md; }
+  .btn-outline { @apply btn border border-royal/25 bg-surface text-royal hover:-translate-y-0.5 hover:border-royal/50 hover:bg-royal/[0.04]; }
+  .btn-soft { @apply btn bg-royal/[0.06] text-royal hover:bg-royal/[0.12]; }
   .btn-ghost { @apply btn text-ink hover:bg-ink/[0.06]; }
   .btn-danger { @apply btn border border-danger/30 bg-surface text-danger hover:bg-danger/[0.06]; }
-  .btn-sm { @apply px-4 py-2 text-xs; }
-  .btn-lg { @apply px-7 py-3.5 text-[15px]; }
-  .input { @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm transition-colors placeholder:text-muted/60 focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/10; }
+  .btn-sm { @apply rounded-lg px-4 py-2 text-xs; }
+  .btn-lg { @apply rounded-xl px-7 py-3.5 text-[15px]; }
+  .input { @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm transition-colors placeholder:text-muted/60 focus:border-royal focus:outline-none focus:ring-2 focus:ring-royal/10; }
   .input[aria-invalid='true'] { @apply border-danger focus:border-danger focus:ring-danger/10; }
   select.input { @apply cursor-pointer appearance-none bg-[length:16px] bg-[right_0.9rem_center] bg-no-repeat pr-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6358' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   textarea.input { @apply min-h-[96px] resize-y; }
@@ -46,13 +46,13 @@ img { max-width: 100%; }
   .field-error { @apply mt-1 text-xs font-medium text-danger; }
   .card { @apply rounded-2xl border border-line bg-surface; }
   .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted transition-colors; }
-  .chip-active { @apply border-maroon bg-maroon text-white; }
+  .chip-active { @apply border-royal bg-royal text-white; }
   .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide; }
   .section-title { @apply font-display text-2xl font-bold tracking-tight text-ink sm:text-[28px]; }
-  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-saffron; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-copper; }
   .rail { @apply no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0; }
   .rail > * { @apply w-[200px] shrink-0 snap-start sm:w-[228px]; }
-  .link { @apply font-medium text-maroon underline-offset-4 hover:underline; }
+  .link { @apply font-medium text-royal underline-offset-4 hover:underline; }
   .table-head { @apply border-b border-line bg-raised/60 text-left text-[11px] font-semibold uppercase tracking-wider text-muted; }
   .table-cell { @apply border-b border-line/70 px-3 py-3 text-sm align-middle; }
   .admin-input { @apply input py-2 text-[13px]; }

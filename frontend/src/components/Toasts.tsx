@@ -23,7 +23,7 @@ export function Toasts() {
               'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
               t.kind === 'success' && 'bg-ok/10 text-ok',
               t.kind === 'error' && 'bg-danger/10 text-danger',
-              t.kind === 'info' && 'bg-maroon/10 text-maroon',
+              t.kind === 'info' && 'bg-royal/10 text-royal',
             )}
             aria-hidden="true"
           >

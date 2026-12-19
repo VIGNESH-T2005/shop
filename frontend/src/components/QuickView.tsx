@@ -97,7 +97,7 @@ export function QuickView({ product, open, onClose }: { product: Product; open: 
             className="aspect-[4/5] h-full w-full object-cover md:absolute md:inset-0 md:aspect-auto"
           />
           {discount > 0 && (
-            <span className="badge absolute left-4 top-4 bg-maroon text-white">{discount}% off</span>
+            <span className="badge absolute left-4 top-4 bg-royal text-white">{discount}% off</span>
           )}
         </div>
 
@@ -107,7 +107,7 @@ export function QuickView({ product, open, onClose }: { product: Product; open: 
             {category?.name ? ` · ${category.name}` : ''}
           </p>
           <h2 id={`qv-title-${product._id}`} className="mt-1.5 font-display text-2xl font-bold leading-snug text-ink">
-            <Link to={`/product/${product.slug}`} onClick={onClose} className="hover:text-maroon">
+            <Link to={`/product/${product.slug}`} onClick={onClose} className="hover:text-royal">
               {product.title}
             </Link>
           </h2>
@@ -161,7 +161,7 @@ export function QuickView({ product, open, onClose }: { product: Product; open: 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <QtyStepper value={qty} onChange={setQty} max={Math.max(1, variant?.stock ?? 1)} label="Quantity" />
             {variant && variant.stock > 0 && variant.stock <= 5 && (
-              <span className="text-xs font-medium text-saffron">Only {variant.stock} left</span>
+              <span className="text-xs font-medium text-copper">Only {variant.stock} left</span>
             )}
             {variant && variant.stock <= 0 && <span className="text-xs font-medium text-danger">Out of stock</span>}
           </div>

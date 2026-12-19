@@ -52,19 +52,19 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-bg lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
       <a
         href="#admin-main"
-        className="sr-only-focusable fixed left-4 top-4 z-[100] rounded-full bg-maroon px-4 py-2 text-sm font-semibold text-white shadow-lift"
+        className="sr-only-focusable fixed left-4 top-4 z-[100] rounded-full bg-royal px-4 py-2 text-sm font-semibold text-white shadow-lift"
       >
         Skip to admin content
       </a>
 
       {/* Sidebar */}
-      <aside className="relative overflow-hidden bg-forest text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+      <aside className="relative overflow-hidden bg-pine text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="relative flex items-center justify-between gap-3 px-5 pb-4 pt-5 lg:block lg:px-6 lg:pb-6 lg:pt-7">
           <NavLink to="/admin" className="inline-flex items-center gap-2.5" aria-label="ShopZone admin home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white font-display text-lg font-extrabold text-maroon">S</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white font-display text-lg font-extrabold text-royal">S</span>
             <span>
               <span className="block font-display text-xl font-extrabold leading-none tracking-tight">ShopZone</span>
-              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F3C36B]">Admin console</span>
+              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#EDCB8B]">Admin console</span>
             </span>
           </NavLink>
           <NavLink to="/" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/85 transition-colors hover:bg-white/20 lg:mt-6 lg:flex lg:w-fit">
@@ -82,7 +82,7 @@ export default function AdminLayout() {
               className={({ isActive }) =>
                 clsx(
                   'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors',
-                  isActive ? 'bg-white text-forest' : 'bg-white/10 text-white/80 hover:bg-white/20',
+                  isActive ? 'bg-white text-pine' : 'bg-white/10 text-white/80 hover:bg-white/20',
                 )
               }
             >
@@ -103,7 +103,7 @@ export default function AdminLayout() {
                   className={({ isActive }) =>
                     clsx(
                       'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
-                      isActive ? 'bg-white text-forest shadow-sm' : 'text-white/75 hover:bg-white/10 hover:text-white',
+                      isActive ? 'bg-white text-pine shadow-sm' : 'text-white/75 hover:bg-white/10 hover:text-white',
                     )
                   }
                 >
@@ -117,7 +117,7 @@ export default function AdminLayout() {
 
         <div className="relative hidden border-t border-white/10 p-4 lg:block">
           <div className="flex items-center gap-2.5 rounded-xl bg-white/[0.07] p-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3C36B] font-display text-xs font-extrabold text-forest" aria-hidden="true">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDCB8B] font-display text-xs font-extrabold text-pine" aria-hidden="true">
               {initials || 'A'}
             </span>
             <div className="min-w-0 flex-1">
@@ -142,7 +142,7 @@ export default function AdminLayout() {
         <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3C36B]">Admin · {current.label}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#EDCB8B]">Admin · {current.label}</p>
               <h1 className="mt-0.5 truncate font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">{current.title}</h1>
               <p className="hidden text-xs text-muted sm:block">{current.sub}</p>
             </div>

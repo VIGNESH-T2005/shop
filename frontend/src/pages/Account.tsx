@@ -93,7 +93,7 @@ function ProfileSection({ user }: { user: User }) {
                     <CheckIcon className="h-3 w-3" /> Verified
                   </span>
                 ) : (
-                  <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-semibold text-[#8a6100]">Unverified</span>
+                  <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-semibold text-[#7a5a12]">Unverified</span>
                 )}
               </span>
             </div>
@@ -122,20 +122,20 @@ function ProfileSection({ user }: { user: User }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Link to="/orders" className="card group flex items-start gap-4 p-5 transition-shadow hover:shadow-card">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-maroon/[0.07] text-maroon">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-royal/[0.07] text-royal">
             <PackageIcon className="h-5 w-5" />
           </span>
           <span>
-            <span className="block font-display text-base font-bold text-ink group-hover:text-maroon">My orders</span>
+            <span className="block font-display text-base font-bold text-ink group-hover:text-royal">My orders</span>
             <span className="mt-0.5 block text-xs leading-relaxed text-muted">Track deliveries, download invoices and reorder favourites.</span>
           </span>
         </Link>
         <Link to="/wishlist" className="card group flex items-start gap-4 p-5 transition-shadow hover:shadow-card">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-saffron/[0.1] text-saffron">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-copper/[0.1] text-copper">
             <HeartIcon className="h-5 w-5" />
           </span>
           <span>
-            <span className="block font-display text-base font-bold text-ink group-hover:text-maroon">Your wishlist</span>
+            <span className="block font-display text-base font-bold text-ink group-hover:text-royal">Your wishlist</span>
             <span className="mt-0.5 block text-xs leading-relaxed text-muted">Everything you&apos;ve saved for later, synced to your account.</span>
           </span>
         </Link>
@@ -224,7 +224,7 @@ function AddressesSection({ user }: { user: User }) {
         <div className="card p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="font-display text-base font-bold text-ink">{mode.kind === 'edit' ? 'Edit address' : 'Add a new address'}</h3>
-            <button type="button" onClick={() => { setMode(null); setServerError(''); }} className="text-xs font-semibold text-muted hover:text-maroon">
+            <button type="button" onClick={() => { setMode(null); setServerError(''); }} className="text-xs font-semibold text-muted hover:text-royal">
               Close
             </button>
           </div>
@@ -241,7 +241,7 @@ function AddressesSection({ user }: { user: User }) {
 
       {addresses.length === 0 && !mode ? (
         <div className="rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-maroon/[0.06] text-maroon">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-royal/[0.06] text-royal">
             <MapPinIcon className="h-6 w-6" />
           </span>
           <h3 className="mt-4 font-display text-lg font-bold text-ink">No saved addresses yet</h3>
@@ -259,7 +259,7 @@ function AddressesSection({ user }: { user: User }) {
                 key={a._id}
                 className={clsx(
                   'relative flex flex-col rounded-2xl border bg-surface p-5 transition-shadow',
-                  a.isDefault ? 'border-maroon/35 shadow-sm ring-1 ring-maroon/10' : 'border-line',
+                  a.isDefault ? 'border-royal/35 shadow-sm ring-1 ring-royal/10' : 'border-line',
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -290,7 +290,7 @@ function AddressesSection({ user }: { user: User }) {
                 <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/70 pt-3.5 text-xs">
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 font-semibold text-maroon underline-offset-4 hover:underline disabled:opacity-50"
+                    className="inline-flex items-center gap-1 font-semibold text-royal underline-offset-4 hover:underline disabled:opacity-50"
                     onClick={() => { setMode({ kind: 'edit', address: a }); setServerError(''); }}
                     disabled={busy}
                   >
@@ -299,7 +299,7 @@ function AddressesSection({ user }: { user: User }) {
                   {!a.isDefault && (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-muted underline-offset-4 hover:text-maroon hover:underline disabled:opacity-50"
+                      className="inline-flex items-center gap-1 font-medium text-muted underline-offset-4 hover:text-royal hover:underline disabled:opacity-50"
                       onClick={() => void makeDefault(a)}
                       disabled={busy}
                     >
@@ -446,7 +446,7 @@ function SecuritySection({ user }: { user: User }) {
 
       <div className="card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon/[0.07] text-maroon">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-royal/[0.07] text-royal">
             <LogOutIcon className="h-5 w-5" />
           </span>
           <div>
@@ -500,7 +500,7 @@ export default function Account() {
         <div className="container-x py-7 sm:py-9">
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
             <span
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-maroon font-display text-xl font-extrabold text-white shadow-sm sm:h-[72px] sm:w-[72px] sm:text-2xl"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-royal font-display text-xl font-extrabold text-white shadow-sm sm:h-[72px] sm:w-[72px] sm:text-2xl"
               aria-hidden="true"
             >
               {initials || 'SZ'}
@@ -548,10 +548,10 @@ export default function Account() {
                   aria-current={active ? 'page' : undefined}
                   className={clsx(
                     'flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors lg:w-full',
-                    active ? 'bg-maroon text-white shadow-sm' : 'bg-surface text-ink hover:bg-raised lg:border lg:border-line',
+                    active ? 'bg-royal text-white shadow-sm' : 'bg-surface text-ink hover:bg-raised lg:border lg:border-line',
                   )}
                 >
-                  <span className={clsx('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', active ? 'bg-white/15' : 'bg-raised text-maroon')}>{t.icon}</span>
+                  <span className={clsx('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', active ? 'bg-white/15' : 'bg-raised text-royal')}>{t.icon}</span>
                   <span className="min-w-0">
                     <span className="block whitespace-nowrap text-sm font-semibold">{t.label}</span>
                     <span className={clsx('hidden text-[11px] lg:block', active ? 'text-white/70' : 'text-muted')}>{t.hint}</span>
@@ -562,7 +562,7 @@ export default function Account() {
 
             <div className="hidden lg:mt-4 lg:block lg:rounded-2xl lg:border lg:border-line lg:bg-surface lg:p-4">
               <p className="flex items-center gap-2 text-xs font-semibold text-ink">
-                <TruckIcon className="h-4 w-4 text-saffron" /> Need help with an order?
+                <TruckIcon className="h-4 w-4 text-copper" /> Need help with an order?
               </p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
                 See delivery timelines and return options in our{' '}

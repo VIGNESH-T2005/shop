@@ -4,6 +4,7 @@ import { prefersReducedMotion } from '../lib/format';
 import type { Product } from '../types';
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon } from './Icons';
 import { ProductCard } from './ProductCard';
+import { Reveal } from './Reveal';
 import { RailSkeleton, Skeleton } from './Skeleton';
 
 export function ProductRail({
@@ -48,46 +49,48 @@ export function ProductRail({
   if (!products?.length) return null;
 
   return (
-    <section className="container-x mt-12 sm:mt-16" aria-labelledby={id}>
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
-          <h2 id={id} className="section-title">
-            {title}
-          </h2>
-          {subtitle && <p className="mt-1.5 max-w-xl text-sm text-muted">{subtitle}</p>}
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden items-center gap-2 sm:flex">
-            <button
-              type="button"
-              onClick={() => scroll(-1)}
-              aria-label={`Scroll ${title} left`}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink/70 transition-colors hover:border-maroon/40 hover:text-maroon"
-            >
-              <ChevronLeftIcon className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scroll(1)}
-              aria-label={`Scroll ${title} right`}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink/70 transition-colors hover:border-maroon/40 hover:text-maroon"
-            >
-              <ChevronRightIcon className="h-4 w-4" />
-            </button>
+    <Reveal className="container-x mt-12 sm:mt-16">
+      <section aria-labelledby={id}>
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
+            <h2 id={id} className="section-title">
+              {title}
+            </h2>
+            {subtitle && <p className="mt-1.5 max-w-xl text-sm text-muted">{subtitle}</p>}
           </div>
-          {viewAllTo && (
-            <Link to={viewAllTo} className="btn-ghost btn-sm -mr-2 text-maroon">
-              {viewAllLabel} <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden items-center gap-2 sm:flex">
+              <button
+                type="button"
+                onClick={() => scroll(-1)}
+                aria-label={`Scroll ${title} left`}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink/70 transition-colors hover:border-royal/40 hover:text-royal"
+              >
+                <ChevronLeftIcon className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scroll(1)}
+                aria-label={`Scroll ${title} right`}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink/70 transition-colors hover:border-royal/40 hover:text-royal"
+              >
+                <ChevronRightIcon className="h-4 w-4" />
+              </button>
+            </div>
+            {viewAllTo && (
+              <Link to={viewAllTo} className="btn-ghost btn-sm -mr-2 text-royal">
+                {viewAllLabel} <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+            )}
+          </div>
         </div>
-      </div>
-      <div ref={ref} className="rail">
-        {products.map((p) => (
-          <ProductCard key={p._id} product={p} />
-        ))}
-      </div>
-    </section>
+        <div ref={ref} className="rail">
+          {products.map((p) => (
+            <ProductCard key={p._id} product={p} />
+          ))}
+        </div>
+      </section>
+    </Reveal>
   );
 }

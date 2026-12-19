@@ -15,7 +15,7 @@ export function Spinner({ className }: { className?: string }) {
 export function PageLoader({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-muted" role="status" aria-live="polite">
-      <Spinner className="h-7 w-7 text-maroon" />
+      <Spinner className="h-7 w-7 text-royal" />
       <span className="text-sm font-medium">{label}</span>
     </div>
   );
@@ -35,7 +35,7 @@ export function EmptyState({
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-4 py-14 text-center">
       {icon && (
-        <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-maroon/[0.06] text-maroon" aria-hidden="true">
+        <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-royal/[0.06] text-royal" aria-hidden="true">
           {icon}
         </div>
       )}

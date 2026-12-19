@@ -75,11 +75,11 @@ export const gatewayBadge = (order: { paymentGateway?: string; paymentMethod?: s
 };
 
 export const orderStatusTone: Record<string, string> = {
-  pending: 'bg-gold/15 text-[#8a6100]',
-  confirmed: 'bg-saffron/15 text-[#b04a19]',
-  processing: 'bg-saffron/15 text-[#b04a19]',
-  shipped: 'bg-maroon/10 text-maroon',
-  out_for_delivery: 'bg-maroon/10 text-maroon',
+  pending: 'bg-gold/15 text-[#7a5a12]',
+  confirmed: 'bg-copper/15 text-[#8e3e1c]',
+  processing: 'bg-copper/15 text-[#8e3e1c]',
+  shipped: 'bg-royal/10 text-royal',
+  out_for_delivery: 'bg-royal/10 text-royal',
   delivered: 'bg-ok/10 text-ok',
   cancelled: 'bg-danger/10 text-danger',
   paid: 'bg-ok/10 text-ok',

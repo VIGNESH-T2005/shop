@@ -366,7 +366,7 @@ function ProductDrawer({
               {imageList.map((src, i) => (
                 <div key={`${src}-${i}`} className="relative h-20 w-16 overflow-hidden rounded-xl border border-line bg-raised">
                   <ProductImage src={src} alt={`Image ${i + 1} preview`} className="h-full w-full object-cover" />
-                  {i === 0 && <span className="absolute left-1 top-1 rounded bg-maroon px-1.5 py-0.5 text-[9px] font-semibold text-white">Cover</span>}
+                  {i === 0 && <span className="absolute left-1 top-1 rounded bg-royal px-1.5 py-0.5 text-[9px] font-semibold text-white">Cover</span>}
                 </div>
               ))}
             </div>
@@ -451,8 +451,8 @@ function ProductDrawer({
                 ['isNewArrival', 'New arrival'],
               ] as [keyof Pick<FormState, 'isActive' | 'isFeatured' | 'isTrending' | 'isBestseller' | 'isNewArrival'>, string][]
             ).map(([key, label]) => (
-              <label key={key} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink has-[:checked]:border-maroon/40 has-[:checked]:bg-maroon/[0.03]">
-                <input type="checkbox" className="h-4 w-4 rounded border-line accent-[#7B1835]" checked={f[key]} onChange={(e) => set(key, e.target.checked)} />
+              <label key={key} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink has-[:checked]:border-royal/40 has-[:checked]:bg-royal/[0.03]">
+                <input type="checkbox" className="h-4 w-4 rounded border-line accent-[#253268]" checked={f[key]} onChange={(e) => set(key, e.target.checked)} />
                 {label}
               </label>
             ))}
@@ -628,9 +628,9 @@ export default function AdminProducts() {
                       </td>
                       <td className="table-cell px-3">
                         <div className="flex max-w-[140px] flex-wrap gap-1">
-                          {p.isFeatured && <span className="badge bg-maroon/[0.08] text-maroon">Featured</span>}
-                          {p.isTrending && <span className="badge bg-saffron/12 text-[#a84817]">Trending</span>}
-                          {p.isBestseller && <span className="badge bg-gold/15 text-[#8a6100]">Bestseller</span>}
+                          {p.isFeatured && <span className="badge bg-royal/[0.08] text-royal">Featured</span>}
+                          {p.isTrending && <span className="badge bg-copper/12 text-[#8e3e1c]">Trending</span>}
+                          {p.isBestseller && <span className="badge bg-gold/15 text-[#7a5a12]">Bestseller</span>}
                           {p.isNewArrival && <span className="badge bg-ok/10 text-ok">New</span>}
                           {!p.isFeatured && !p.isTrending && !p.isBestseller && !p.isNewArrival && <span className="text-[11px] text-muted/70">—</span>}
                         </div>
@@ -640,7 +640,7 @@ export default function AdminProducts() {
                       </td>
                       <td className="table-cell px-5">
                         <div className="flex items-center justify-end gap-1.5">
-                          <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-maroon/10 hover:text-maroon" onClick={() => openEdit(p)} aria-label={`Edit ${p.title}`} title="Edit">
+                          <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-royal/10 hover:text-royal" onClick={() => openEdit(p)} aria-label={`Edit ${p.title}`} title="Edit">
                             <PencilIcon className="h-4 w-4" />
                           </button>
                           <button

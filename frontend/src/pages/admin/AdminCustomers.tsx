@@ -117,14 +117,14 @@ function CustomerDrawer({ userId, onClose, fallback }: { userId: string; onClose
           <section className="rounded-2xl border border-line bg-surface p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-maroon font-display text-base font-extrabold text-white" aria-hidden="true">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-royal font-display text-base font-extrabold text-white" aria-hidden="true">
                   {initialsOf(detail.user.name)}
                 </span>
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-ink">
                     {detail.user.name}
                     {detail.user.role === 'admin' ? (
-                      <span className="badge bg-forest/10 text-forest">
+                      <span className="badge bg-pine/10 text-pine">
                         <ShieldIcon className="h-3 w-3" /> Admin
                       </span>
                     ) : (
@@ -143,7 +143,7 @@ function CustomerDrawer({ userId, onClose, fallback }: { userId: string; onClose
                         <CheckIcon className="h-3 w-3" /> Email verified
                       </span>
                     ) : (
-                      <span className="text-[#8a6100]">Email not verified</span>
+                      <span className="text-[#7a5a12]">Email not verified</span>
                     )}
                   </p>
                 </div>
@@ -241,7 +241,7 @@ function CustomerDrawer({ userId, onClose, fallback }: { userId: string; onClose
           {/* Addresses */}
           <section className="rounded-2xl border border-line bg-surface p-5" aria-labelledby="customer-addresses-title">
             <h3 id="customer-addresses-title" className="flex items-center gap-2 font-display text-base font-bold text-ink">
-              <MapPinIcon className="h-4 w-4 text-saffron" /> Saved addresses ({detail.user.addresses?.length ?? 0})
+              <MapPinIcon className="h-4 w-4 text-copper" /> Saved addresses ({detail.user.addresses?.length ?? 0})
             </h3>
             {!detail.user.addresses?.length ? (
               <p className="mt-2 text-xs text-muted">This customer has not saved any addresses yet.</p>
@@ -272,10 +272,10 @@ function CustomerDrawer({ userId, onClose, fallback }: { userId: string; onClose
           <section className="rounded-2xl border border-line bg-surface p-5" aria-labelledby="customer-orders-title">
             <div className="flex items-center justify-between gap-3">
               <h3 id="customer-orders-title" className="flex items-center gap-2 font-display text-base font-bold text-ink">
-                <PackageIcon className="h-4 w-4 text-saffron" /> Order history
+                <PackageIcon className="h-4 w-4 text-copper" /> Order history
               </h3>
               {detail.orders.length > 0 && (
-                <Link to="/admin/orders" className="text-xs font-semibold text-maroon underline-offset-4 hover:underline" onClick={onClose}>
+                <Link to="/admin/orders" className="text-xs font-semibold text-royal underline-offset-4 hover:underline" onClick={onClose}>
                   Open orders manager
                 </Link>
               )}
@@ -289,7 +289,7 @@ function CustomerDrawer({ userId, onClose, fallback }: { userId: string; onClose
                   return (
                     <li key={o._id} className="py-3 first:pt-0 last:pb-0">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <Link to={`/admin/orders?order=${o._id}`} onClick={onClose} className="font-mono text-[12.5px] font-semibold text-maroon hover:underline">
+                        <Link to={`/admin/orders?order=${o._id}`} onClick={onClose} className="font-mono text-[12.5px] font-semibold text-royal hover:underline">
                           {o.orderNumber}
                         </Link>
                         <span className="text-[13px] font-semibold tabular-nums text-ink">{formatINR(o.total)}</span>
@@ -375,7 +375,7 @@ export default function AdminCustomers() {
           />
         </form>
         {q && (
-          <button type="button" className="btn-ghost btn-sm text-maroon" onClick={() => update({ q: undefined })}>
+          <button type="button" className="btn-ghost btn-sm text-royal" onClick={() => update({ q: undefined })}>
             Clear search
           </button>
         )}
@@ -428,7 +428,7 @@ export default function AdminCustomers() {
                   <tr key={u._id} className="transition-colors hover:bg-raised/40">
                     <td className="table-cell px-5">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-maroon/[0.08] font-display text-xs font-bold text-maroon" aria-hidden="true">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-royal/[0.08] font-display text-xs font-bold text-royal" aria-hidden="true">
                           {initialsOf(u.name)}
                         </span>
                         <div className="min-w-0">
@@ -439,7 +439,7 @@ export default function AdminCustomers() {
                     </td>
                     <td className="table-cell px-3">
                       {u.role === 'admin' ? (
-                        <span className="badge bg-forest/10 text-forest">
+                        <span className="badge bg-pine/10 text-pine">
                           <ShieldIcon className="h-3 w-3" /> Admin
                         </span>
                       ) : (

@@ -303,7 +303,7 @@ export default function Checkout() {
               <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Complete your order</h1>
             </div>
             <p className="inline-flex items-center gap-1.5 text-xs text-muted">
-              <LockIcon className="h-4 w-4 text-maroon" /> Encrypted &amp; secure
+              <LockIcon className="h-4 w-4 text-royal" /> Encrypted &amp; secure
             </p>
           </div>
 
@@ -323,15 +323,15 @@ export default function Checkout() {
                     className={clsx(
                       'flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-left text-xs font-semibold transition-colors sm:pr-3',
                       current && 'text-ink',
-                      done && 'text-maroon hover:bg-maroon/[0.05]',
+                      done && 'text-royal hover:bg-royal/[0.05]',
                       !current && !done && 'cursor-default text-muted/70',
                     )}
                   >
                     <span
                       className={clsx(
                         'flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold',
-                        current && 'bg-maroon text-white',
-                        done && 'bg-maroon/10 text-maroon',
+                        current && 'bg-royal text-white',
+                        done && 'bg-royal/10 text-royal',
                         !current && !done && 'bg-ink/[0.06] text-muted',
                       )}
                     >
@@ -339,7 +339,7 @@ export default function Checkout() {
                     </span>
                     <span className="whitespace-nowrap">{label}</span>
                   </button>
-                  {idx < STEPS.length - 1 && <span className={clsx('h-px min-w-[10px] flex-1', done ? 'bg-maroon/30' : 'bg-line')} aria-hidden="true" />}
+                  {idx < STEPS.length - 1 && <span className={clsx('h-px min-w-[10px] flex-1', done ? 'bg-royal/30' : 'bg-line')} aria-hidden="true" />}
                 </li>
               );
             })}
@@ -349,7 +349,7 @@ export default function Checkout() {
 
       <div className="container-x py-7 sm:py-9">
         {cancelledFromStripe && step < 4 && (
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-saffron/30 bg-saffron/[0.07] px-4 py-3 text-sm text-[#8f3d14]" role="status">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-copper/30 bg-copper/[0.07] px-4 py-3 text-sm text-[#7f3413]" role="status">
             <p>Your Stripe checkout was cancelled and no payment was taken. You can try again whenever you&apos;re ready.</p>
             <button type="button" onClick={() => setSp({}, { replace: true })} className="text-xs font-semibold underline underline-offset-2">
               Dismiss
@@ -366,7 +366,7 @@ export default function Checkout() {
                   <h2 id="step-review" className="font-display text-xl font-bold text-ink">
                     Review your items
                   </h2>
-                  <Link to="/cart" className="text-xs font-semibold text-maroon underline-offset-4 hover:underline">
+                  <Link to="/cart" className="text-xs font-semibold text-royal underline-offset-4 hover:underline">
                     Edit cart
                   </Link>
                 </div>
@@ -414,7 +414,7 @@ export default function Checkout() {
                     {/* Coupon */}
                     <div className="mt-6 border-t border-line pt-5">
                       <h3 className="flex items-center gap-2 font-display text-base font-bold text-ink">
-                        <TagIcon className="h-4 w-4 text-saffron" /> Have a coupon?
+                        <TagIcon className="h-4 w-4 text-copper" /> Have a coupon?
                       </h3>
                       {priced.coupon ? (
                         <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-ok/25 bg-ok/[0.06] px-3.5 py-2.5">
@@ -453,7 +453,7 @@ export default function Checkout() {
                     </div>
 
                     <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-                      <Link to="/cart" className="btn-ghost btn-sm text-maroon">
+                      <Link to="/cart" className="btn-ghost btn-sm text-royal">
                         <ArrowLeftIcon className="h-4 w-4" /> Back to cart
                       </Link>
                       <button
@@ -516,7 +516,7 @@ export default function Checkout() {
                             key={a._id}
                             className={clsx(
                               'relative flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors',
-                              active ? 'border-maroon bg-maroon/[0.03] ring-1 ring-maroon/15' : 'border-line bg-surface hover:border-maroon/30',
+                              active ? 'border-royal bg-royal/[0.03] ring-1 ring-royal/15' : 'border-line bg-surface hover:border-royal/30',
                             )}
                           >
                             <input
@@ -533,7 +533,7 @@ export default function Checkout() {
                             <span
                               className={clsx(
                                 'mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border',
-                                active ? 'border-maroon bg-maroon' : 'border-line bg-surface',
+                                active ? 'border-royal bg-royal' : 'border-line bg-surface',
                               )}
                               aria-hidden="true"
                             >
@@ -572,7 +572,7 @@ export default function Checkout() {
                     <div className="mb-4 flex items-center justify-between gap-3">
                       <h3 className="font-display text-base font-bold text-ink">New delivery address</h3>
                       {savedAddresses.length > 0 && (
-                        <button type="button" onClick={() => { setShowNewForm(false); setAddrError(''); }} className="text-xs font-semibold text-maroon underline-offset-4 hover:underline">
+                        <button type="button" onClick={() => { setShowNewForm(false); setAddrError(''); }} className="text-xs font-semibold text-royal underline-offset-4 hover:underline">
                           Cancel
                         </button>
                       )}
@@ -591,7 +591,7 @@ export default function Checkout() {
                           type="checkbox"
                           checked={saveToAccount}
                           onChange={(e) => setSaveToAccount(e.target.checked)}
-                          className="h-4 w-4 rounded border-line accent-[#7B1835]"
+                          className="h-4 w-4 rounded border-line accent-[#253268]"
                         />
                         Save this address to my account for next time
                       </label>
@@ -600,7 +600,7 @@ export default function Checkout() {
                 )}
 
                 <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <button type="button" onClick={() => setStep(1)} className="btn-ghost btn-sm text-maroon">
+                  <button type="button" onClick={() => setStep(1)} className="btn-ghost btn-sm text-royal">
                     <ArrowLeftIcon className="h-4 w-4" /> Back to review
                   </button>
                   {!showForm && (
@@ -622,13 +622,13 @@ export default function Checkout() {
                     </h2>
                     <p className="mt-1 text-sm text-muted">Choose how quickly you&apos;d like your order delivered.</p>
                   </div>
-                  <button type="button" onClick={() => setStep(2)} className="text-xs font-semibold text-maroon underline-offset-4 hover:underline">
+                  <button type="button" onClick={() => setStep(2)} className="text-xs font-semibold text-royal underline-offset-4 hover:underline">
                     Change address
                   </button>
                 </div>
 
                 <div className="mt-4 flex items-start gap-3 rounded-2xl border border-line bg-raised/50 p-4 text-sm">
-                  <MapPinIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-saffron" />
+                  <MapPinIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-copper" />
                   <div className="min-w-0">
                     <p className="font-semibold text-ink">
                       {checkout.address.fullName}
@@ -665,7 +665,7 @@ export default function Checkout() {
                         key={m.id}
                         className={clsx(
                           'flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors',
-                          active ? 'border-maroon bg-maroon/[0.03] ring-1 ring-maroon/15' : 'border-line bg-surface hover:border-maroon/30',
+                          active ? 'border-royal bg-royal/[0.03] ring-1 ring-royal/15' : 'border-line bg-surface hover:border-royal/30',
                         )}
                       >
                         <input
@@ -681,7 +681,7 @@ export default function Checkout() {
                         <span
                           className={clsx(
                             'mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border',
-                            active ? 'border-maroon bg-maroon' : 'border-line bg-surface',
+                            active ? 'border-royal bg-royal' : 'border-line bg-surface',
                           )}
                           aria-hidden="true"
                         >
@@ -690,7 +690,7 @@ export default function Checkout() {
                         <span className="flex min-w-0 flex-1 items-start justify-between gap-3">
                           <span>
                             <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-                              <TruckIcon className="h-4 w-4 text-maroon" /> {m.title}
+                              <TruckIcon className="h-4 w-4 text-royal" /> {m.title}
                             </span>
                             <span className="mt-1 block text-xs text-muted">{m.eta}</span>
                             <span className="mt-1 block text-[11px] text-muted/90">{m.note}</span>
@@ -704,7 +704,7 @@ export default function Checkout() {
                 <p className="mt-3 text-xs text-muted">Delivery estimates start once your order is confirmed. Remote PIN codes may take a day longer.</p>
 
                 <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <button type="button" onClick={() => setStep(2)} className="btn-ghost btn-sm text-maroon">
+                  <button type="button" onClick={() => setStep(2)} className="btn-ghost btn-sm text-royal">
                     <ArrowLeftIcon className="h-4 w-4" /> Back to address
                   </button>
                   <button type="button" className="btn-primary" onClick={() => setStep(4)} disabled={pricedQuery.isFetching || hasBlockingIssues}>
@@ -724,7 +724,7 @@ export default function Checkout() {
                     </h2>
                     <p className="mt-1 text-sm text-muted">All transactions are in Indian Rupees (INR).</p>
                   </div>
-                  <button type="button" onClick={() => setStep(3)} className="text-xs font-semibold text-maroon underline-offset-4 hover:underline">
+                  <button type="button" onClick={() => setStep(3)} className="text-xs font-semibold text-royal underline-offset-4 hover:underline">
                     Change delivery
                   </button>
                 </div>
@@ -792,7 +792,7 @@ export default function Checkout() {
                         <label
                           className={clsx(
                             'flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors',
-                            active ? 'border-maroon bg-maroon/[0.03] ring-1 ring-maroon/15' : 'border-line bg-surface hover:border-maroon/30',
+                            active ? 'border-royal bg-royal/[0.03] ring-1 ring-royal/15' : 'border-line bg-surface hover:border-royal/30',
                           )}
                         >
                           <input
@@ -809,18 +809,18 @@ export default function Checkout() {
                           <span
                             className={clsx(
                               'mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border',
-                              active ? 'border-maroon bg-maroon' : 'border-line bg-surface',
+                              active ? 'border-royal bg-royal' : 'border-line bg-surface',
                             )}
                             aria-hidden="true"
                           >
                             {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
                           </span>
                           <span className="flex min-w-0 flex-1 items-start gap-3">
-                            <span className="mt-0.5 hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised text-maroon sm:flex">{m.icon}</span>
+                            <span className="mt-0.5 hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised text-royal sm:flex">{m.icon}</span>
                             <span className="min-w-0">
                               <span className="flex flex-wrap items-center gap-2">
                                 <span className="text-sm font-semibold text-ink">{m.title}</span>
-                                <span className={clsx('badge', m.id === 'stripe' ? 'bg-bg text-forest' : m.id === 'cod' ? 'bg-raised text-ink/70' : 'bg-saffron/10 text-[#a84817]')}>
+                                <span className={clsx('badge', m.id === 'stripe' ? 'bg-bg text-pine' : m.id === 'cod' ? 'bg-raised text-ink/70' : 'bg-copper/10 text-[#8e3e1c]')}>
                                   {m.badge}
                                 </span>
                               </span>
@@ -905,7 +905,7 @@ export default function Checkout() {
                 </div>
 
                 <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <button type="button" onClick={() => setStep(3)} className="btn-ghost btn-sm text-maroon" disabled={busy}>
+                  <button type="button" onClick={() => setStep(3)} className="btn-ghost btn-sm text-royal" disabled={busy}>
                     <ArrowLeftIcon className="h-4 w-4" /> Back to delivery
                   </button>
                   <button
@@ -933,11 +933,11 @@ export default function Checkout() {
             {summary}
             {pricedQuery.isFetching && priced && (
               <p className="flex items-center gap-2 text-xs text-muted" role="status">
-                <Spinner className="h-3.5 w-3.5 text-maroon" /> Updating totals…
+                <Spinner className="h-3.5 w-3.5 text-royal" /> Updating totals…
               </p>
             )}
             <div className="flex items-center justify-center gap-2 text-[11px] text-muted">
-              <ShieldIcon className="h-4 w-4 text-maroon" /> Server-verified prices, coupons &amp; stock
+              <ShieldIcon className="h-4 w-4 text-royal" /> Server-verified prices, coupons &amp; stock
             </div>
           </aside>
         </div>
@@ -980,7 +980,7 @@ function OrderConfirmation({ order, signedIn }: { order: Order; signedIn: boolea
               <div className="rounded-2xl border border-line bg-surface p-5">
                 <h2 className="font-display text-base font-bold text-ink">Payment</h2>
                 <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                  <span className={clsx('badge', paid ? 'bg-ok/10 text-ok' : 'bg-gold/15 text-[#8a6100]')}>{statusLabel[order.paymentStatus] ?? order.paymentStatus}</span>
+                  <span className={clsx('badge', paid ? 'bg-ok/10 text-ok' : 'bg-gold/15 text-[#7a5a12]')}>{statusLabel[order.paymentStatus] ?? order.paymentStatus}</span>
                   <span className="text-muted">{paymentMethodLabel(order)}</span>
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted">
@@ -1024,7 +1024,7 @@ function OrderConfirmation({ order, signedIn }: { order: Order; signedIn: boolea
                 Continue shopping
               </Link>
               {!signedIn && (
-                <Link to="/register" className="btn-ghost text-maroon">
+                <Link to="/register" className="btn-ghost text-royal">
                   Create an account to track orders
                 </Link>
               )}
@@ -1053,7 +1053,7 @@ function OrderConfirmation({ order, signedIn }: { order: Order; signedIn: boolea
               </p>
             )}
             <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-surface p-4 text-xs leading-relaxed text-muted">
-              <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-maroon" />
+              <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-royal" />
               <span>
                 Need help? Visit our <Link to="/info/returns" className="link">returns &amp; refunds</Link> page or contact support with your order number.
               </span>

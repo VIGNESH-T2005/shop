@@ -217,7 +217,7 @@ export default function Info() {
             <ChevronRightIcon className="h-3.5 w-3.5" />
             <span className="text-white/90">{content.title}</span>
           </nav>
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F3C36B]">{content.eyebrow}</p>
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#EDCB8B]">{content.eyebrow}</p>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-[40px]">{content.title}</h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/80">{content.intro}</p>
         </div>
@@ -231,7 +231,7 @@ export default function Info() {
                 {content.facts.map((f) => (
                   <div key={f.label} className="rounded-2xl border border-line bg-surface px-4 py-4">
                     <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{f.label}</dt>
-                    <dd className="mt-1 font-display text-lg font-bold text-maroon sm:text-xl">{f.value}</dd>
+                    <dd className="mt-1 font-display text-lg font-bold text-royal sm:text-xl">{f.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -240,7 +240,7 @@ export default function Info() {
             {content.sections.map((s, i) => (
               <section key={s.heading} className="card p-5 sm:p-7">
                 <div className="flex items-baseline gap-3">
-                  <span className="font-serif text-lg italic text-maroon/55" aria-hidden="true">
+                  <span className="font-serif text-lg italic text-royal/55" aria-hidden="true">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <h2 className="font-display text-xl font-bold text-ink">{s.heading}</h2>
@@ -278,7 +278,7 @@ export default function Info() {
                         to={l.to}
                         aria-current={active ? 'page' : undefined}
                         className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                          active ? 'bg-maroon text-white' : 'text-ink/80 hover:bg-raised hover:text-maroon'
+                          active ? 'bg-royal text-white' : 'text-ink/80 hover:bg-raised hover:text-royal'
                         }`}
                       >
                         {l.icon}
@@ -292,7 +292,7 @@ export default function Info() {
 
             <div className="card p-4">
               <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <BanknoteIcon className="h-4 w-4 text-saffron" /> Secure payments
+                <BanknoteIcon className="h-4 w-4 text-copper" /> Secure payments
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-muted">
                 UPI, cards, Stripe test mode and Cash on Delivery. All prices in INR with GST included.

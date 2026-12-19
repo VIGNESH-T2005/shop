@@ -59,7 +59,7 @@ export function ProductCard({ product: p, className }: { product: Product; class
     <>
       <article
         className={clsx(
-          'group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-all duration-300 hover:-translate-y-0.5 hover:border-maroon/20 hover:shadow-card',
+          'group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-all duration-300 hover:-translate-y-0.5 hover:border-royal/20 hover:shadow-card',
           className,
         )}
       >
@@ -76,10 +76,10 @@ export function ProductCard({ product: p, className }: { product: Product; class
           </Link>
 
           <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
-            {pct >= 5 && <span className="badge bg-maroon text-white shadow-sm">{pct}% off</span>}
-            {p.isNewArrival && pct < 5 && <span className="badge bg-forest text-white shadow-sm">New</span>}
+            {pct >= 5 && <span className="badge bg-royal text-white shadow-sm">{pct}% off</span>}
+            {p.isNewArrival && pct < 5 && <span className="badge bg-pine text-white shadow-sm">New</span>}
             {p.isBestseller && !outOfStock && pct < 5 && !p.isNewArrival && (
-              <span className="badge bg-surface/95 text-maroon shadow-sm">Bestseller</span>
+              <span className="badge bg-surface/95 text-royal shadow-sm">Bestseller</span>
             )}
           </div>
 
@@ -90,7 +90,7 @@ export function ProductCard({ product: p, className }: { product: Product; class
             onClick={() => void toggleWishlist(p._id)}
             className={clsx(
               'absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-surface/95 shadow-card backdrop-blur transition-all hover:scale-105',
-              wished ? 'text-maroon' : 'text-ink/60 hover:text-maroon',
+              wished ? 'text-royal' : 'text-ink/60 hover:text-royal',
             )}
           >
             <HeartIcon className="h-[18px] w-[18px]" fill={wished ? 'currentColor' : 'none'} />
@@ -106,7 +106,7 @@ export function ProductCard({ product: p, className }: { product: Product; class
             <button
               type="button"
               onClick={() => setQuickOpen(true)}
-              className="absolute inset-x-3 bottom-3 hidden items-center justify-center gap-1.5 rounded-full bg-surface/95 py-2 text-xs font-semibold text-ink shadow-card backdrop-blur transition-all hover:bg-surface hover:text-maroon sm:flex sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus-visible:translate-y-0 sm:focus-visible:opacity-100"
+              className="absolute inset-x-3 bottom-3 hidden items-center justify-center gap-1.5 rounded-full bg-surface/95 py-2 text-xs font-semibold text-ink shadow-card backdrop-blur transition-all hover:bg-surface hover:text-royal sm:flex sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus-visible:translate-y-0 sm:focus-visible:opacity-100"
             >
               <EyeIcon className="h-4 w-4" /> Quick view
             </button>
@@ -116,7 +116,7 @@ export function ProductCard({ product: p, className }: { product: Product; class
         <div className="flex flex-1 flex-col p-3.5 sm:p-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">{p.brand}</p>
           <h3 className="mt-1 font-sans text-[13.5px] font-medium leading-snug text-ink">
-            <Link to={`/product/${p.slug}`} className="line-clamp-2 transition-colors hover:text-maroon">
+            <Link to={`/product/${p.slug}`} className="line-clamp-2 transition-colors hover:text-royal">
               {p.title}
             </Link>
           </h3>
@@ -151,7 +151,7 @@ export function ProductCard({ product: p, className }: { product: Product; class
                   type="button"
                   onClick={() => setQuickOpen(true)}
                   aria-label={`Quick view ${p.title}`}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink/70 transition-colors hover:border-maroon/40 hover:text-maroon sm:hidden"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink/70 transition-colors hover:border-royal/40 hover:text-royal sm:hidden"
                 >
                   <EyeIcon className="h-4 w-4" />
                 </button>

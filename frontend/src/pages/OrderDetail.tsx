@@ -122,11 +122,11 @@ export default function OrderDetail() {
         <div className="border-b border-line bg-raised/70">
           <div className="container-x py-6 sm:py-8">
             <nav aria-label="Breadcrumb" className="no-print mb-3 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-              <Link to="/" className="hover:text-maroon">
+              <Link to="/" className="hover:text-royal">
                 Home
               </Link>
               <ChevronRightIcon className="h-3.5 w-3.5" />
-              <Link to="/orders" className="hover:text-maroon">
+              <Link to="/orders" className="hover:text-royal">
                 My orders
               </Link>
               <ChevronRightIcon className="h-3.5 w-3.5" />
@@ -187,14 +187,14 @@ export default function OrderDetail() {
           )}
           {order.paymentStatus === 'paid' && order.paymentGateway === 'demo' && !cancelled && (
             <div className="mb-5 flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-sm text-muted">
-              <ShieldIcon className="mt-0.5 h-5 w-5 shrink-0 text-maroon" />
+              <ShieldIcon className="mt-0.5 h-5 w-5 shrink-0 text-royal" />
               <p>
                 <span className="font-semibold text-ink">Demo payment:</span> this order was paid using ShopZone&apos;s simulated payment flow. No real money moved.
               </p>
             </div>
           )}
           {isCod && paymentPending && !cancelled && (
-            <div className="mb-5 flex items-start gap-3 rounded-2xl border border-saffron/25 bg-saffron/[0.06] p-4 text-sm text-[#8f3d14]">
+            <div className="mb-5 flex items-start gap-3 rounded-2xl border border-copper/25 bg-copper/[0.06] p-4 text-sm text-[#7f3413]">
               <BanknoteIcon className="mt-0.5 h-5 w-5 shrink-0" />
               <p>
                 <span className="font-semibold">Cash on Delivery:</span> please pay {formatINR(order.total)} when your order arrives. Payment status changes to paid once delivered.
@@ -259,7 +259,7 @@ export default function OrderDetail() {
                       </p>
                     </div>
                     {order.shippingMethod === 'express' ? (
-                      <span className="badge bg-maroon/10 text-maroon">Express delivery</span>
+                      <span className="badge bg-royal/10 text-royal">Express delivery</span>
                     ) : (
                       <span className="badge bg-raised text-ink/70">Standard delivery</span>
                     )}
@@ -276,18 +276,18 @@ export default function OrderDetail() {
                       return (
                         <li key={s.id} className="flex min-w-0 flex-col items-center text-center">
                           <div className="flex w-full items-center">
-                            <span className={clsx('h-0.5 flex-1', idx === 0 ? 'bg-transparent' : done ? 'bg-maroon/40' : 'bg-line')} aria-hidden="true" />
+                            <span className={clsx('h-0.5 flex-1', idx === 0 ? 'bg-transparent' : done ? 'bg-royal/40' : 'bg-line')} aria-hidden="true" />
                             <span
                               className={clsx(
                                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-bold transition-colors',
-                                done ? 'border-maroon bg-maroon text-white' : 'border-line bg-surface text-muted',
-                                current && 'ring-4 ring-maroon/10',
+                                done ? 'border-royal bg-royal text-white' : 'border-line bg-surface text-muted',
+                                current && 'ring-4 ring-royal/10',
                               )}
                               aria-current={current ? 'step' : undefined}
                             >
                               {done && !current ? <CheckIcon className="h-4 w-4" /> : idx + 1}
                             </span>
-                            <span className={clsx('h-0.5 flex-1', idx === TRACK_STEPS.length - 1 ? 'bg-transparent' : idx < currentStepIndex && !isPendingStripe ? 'bg-maroon/40' : 'bg-line')} aria-hidden="true" />
+                            <span className={clsx('h-0.5 flex-1', idx === TRACK_STEPS.length - 1 ? 'bg-transparent' : idx < currentStepIndex && !isPendingStripe ? 'bg-royal/40' : 'bg-line')} aria-hidden="true" />
                           </div>
                           <span className={clsx('mt-2 text-[11px] font-semibold leading-tight sm:text-xs', done ? 'text-ink' : 'text-muted')}>{s.label}</span>
                           <span className="mt-0.5 hidden text-[11px] leading-snug text-muted md:block">{s.hint}</span>
@@ -312,7 +312,7 @@ export default function OrderDetail() {
                   )}
                   {(order.simulatedTracking || order.fulfillmentStatus === 'shipped' || order.fulfillmentStatus === 'out_for_delivery') && order.simulatedTracking !== false && (
                     <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted">
-                      <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-saffron" />
+                      <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
                       Simulated tracking: this demo order isn&apos;t linked to a real courier. Status updates are managed by the store admin and shown here for demonstration.
                     </p>
                   )}
@@ -342,11 +342,11 @@ export default function OrderDetail() {
                         <span
                           className={clsx(
                             'relative z-[1] mt-1 flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full border-2 bg-surface',
-                            t.status === 'cancelled' || t.status === 'failed' ? 'border-danger' : t.status === 'refunded' ? 'border-muted' : 'border-maroon',
+                            t.status === 'cancelled' || t.status === 'failed' ? 'border-danger' : t.status === 'refunded' ? 'border-muted' : 'border-royal',
                           )}
                           aria-hidden="true"
                         >
-                          <span className={clsx('h-1.5 w-1.5 rounded-full', t.status === 'cancelled' || t.status === 'failed' ? 'bg-danger' : t.status === 'refunded' ? 'bg-muted' : 'bg-maroon')} />
+                          <span className={clsx('h-1.5 w-1.5 rounded-full', t.status === 'cancelled' || t.status === 'failed' ? 'bg-danger' : t.status === 'refunded' ? 'bg-muted' : 'bg-royal')} />
                         </span>
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink">{statusLabel[t.status] ?? t.status}</p>
@@ -422,7 +422,7 @@ export default function OrderDetail() {
 
               <section className="rounded-2xl border border-line bg-surface p-5" aria-labelledby="shipping-details-title">
                 <h2 id="shipping-details-title" className="flex items-center gap-2 font-display text-base font-bold text-ink">
-                  <MapPinIcon className="h-4 w-4 text-saffron" /> Shipping address
+                  <MapPinIcon className="h-4 w-4 text-copper" /> Shipping address
                 </h2>
                 <div className="mt-3 text-sm">
                   <p className="font-semibold text-ink">{order.shippingAddress.fullName}</p>
